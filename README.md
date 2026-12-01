@@ -37,6 +37,7 @@ scripts/
   validate.mjs               checks the data (runs in CI on every PR)
   build.mjs                  validates, then writes dist/index.html and dist/data/
 test/                        node:test suites for the sizer, the validator, and the build
+docs/review-2026-12.md       record of the December 2026 data and sizer review (PRs #26 to #39)
 .github/workflows/pages.yml  validate on PRs, build and deploy to GitHub Pages on main
 .github/dependabot.yml       keeps the workflow's GitHub Actions current
 ```
