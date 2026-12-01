@@ -44,6 +44,9 @@ function fixture() {
       fam('fab', { vendor: 'Fabco', stacking: { tech: 'FabricLink', maxMembers: null } }, [
         { sku: 'FAB-24P', accessPorts: [{ count: 24, speedGbps: 1, poeWatts: 30 }], uplinks: 'up4x10', poeBudgets: [{ config: '740W', watts: 740 }], switchingGbps: 128 }
       ]),
+      fam('p90', { vendor: 'Ninetyco' }, [
+        { sku: 'P90-8P', accessPorts: [{ count: 8, speedGbps: 1, poeWatts: 60 }], uplinks: 'up4x10', poeBudgets: [{ config: '90W', watts: 90 }], switchingGbps: 16 }
+      ]),
       fam('agg', { role: 'aggregation' }, [
         { sku: 'AGG-48Y', accessPorts: [{ count: 48, speedGbps: 25, poeWatts: 0, media: 'sfp' }], switchingGbps: 4000 }
       ])
@@ -205,6 +208,25 @@ describe('sizeAll', () => {
     assert.ok(order.indexOf('A-48Px1') < order.indexOf('A-24Px2'));
     assert.ok(rej['End of sale'].includes('OLD-24P'));
     assert.ok(!ok.some(r => r.s.sku === 'AGG-48Y'));
+  });
+});
+
+describe('multi-group PoE (conservative busiest-switch sizing)', () => {
+  test('one group: the busiest switch carries ceil(qty/u) devices (intentional)', () => {
+    // Two 60 W devices in ONE group on 90 W switches: 2 switches, one device each.
+    const r = sizeOne(model, sku('P90-8P'), req({ groups: [{ qty: 2, w: 60, spd: 1 }] }));
+    assert.equal(r.u, 2);
+    assert.equal(r.perSw, 60);
+  });
+  /* Known limitation, kept as an expected failure so the suite stays green. Summing ceil(qty/u) across
+     separate groups puts one device of EVERY group on the same busiest switch: here 60 + 60 = 120 W on
+     each of two switches, so no number of 90 W switches ever fits, even though one device per switch
+     (60 W each) is valid. Proposed fix (needs your OK): pr/7-multigroup-poe.md. Remove `todo` once fixed. */
+  test('two groups of one 60 W device each fit on two 90 W switches', { todo: 'multi-group PoE over-counts; fix proposed, needs your OK' }, () => {
+    const r = sizeOne(model, sku('P90-8P'), req({ groups: [{ qty: 1, w: 60, spd: 1, name: 'AP' }, { qty: 1, w: 60, spd: 1, name: 'Camera' }] }));
+    assert.ok(!r.rej, `rejected: ${r.rej}`);
+    assert.equal(r.u, 2);
+    assert.equal(r.perSw, 60);
   });
 });
 

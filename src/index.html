@@ -136,6 +136,7 @@ details.rej{margin-top:14px;background:var(--surface);border:1px solid var(--lin
 details.rej summary{cursor:pointer;font-weight:600}
 details.rej ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 details.rej.tier p.small{margin:8px 0 0}
+.poeNote{margin:0 0 10px}
 details.rej.tier li{margin:4px 0}
 .empty{padding:24px;text-align:left;color:var(--muted)}
 
@@ -386,6 +387,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
       <div class="results">
         <div class="summary" id="reqSummary"></div>
         <div class="resHead"><h2 id="resTitle">Results</h2><div class="barActs"><button type="button" class="ghost" id="copySizeLink">Copy link</button><p id="resSub"></p></div></div>
+        <p class="small poeNote" id="poeNote" hidden>PoE is sized conservatively: with several switches, the supply must cover the busiest switch carrying its share of every device group at once (for example 2 groups of 1 device each count as both devices on one switch). With several small groups this can overstate the load, so a design may fit with fewer switches or smaller supplies than shown.</p>
         <div id="resList"></div>
         <div id="resMore"></div>
         <details class="rej tier" id="multiBox"><summary id="multiSum"></summary><p class="small">These would work as switches, but not as one stack: each needs more members than its stacking technology allows. They are not ranked with the fits above.</p><ul id="multiList"></ul></details>
@@ -665,6 +667,7 @@ function runSize(){
   const fast=req.groups.filter(g=>g.spd>1).reduce((a,g)=>a+g.qty,0);
   $("#reqSummary").innerHTML=`<div><b>${fmt(need)}</b>access ports</div><div><b>${fmt(Math.round(W*(1+req.head/100)))} W</b>PoE ${req.head?`incl. ${req.head}% headroom`:"allocated"}</div><div><b>${fmt(fast)}</b>multigig ports</div><div><b>${req.upN} x ${spdLabel(req.upS)}</b>uplinks</div>`;
   const {ok,multi,separate,rej}=sizeAll(MODEL,req);
+  $("#poeNote").hidden=req.groups.filter(g=>g.w>0).length<2;
   $("#resTitle").textContent=ok.length?`${ok.length} models fit${req.stack?" as one stack":""}`:req.stack&&(multi.length||separate.length)?"Nothing fits as one stack":"Nothing fits yet";
   $("#toResults").textContent=ok.length?`See results (${ok.length} fit) \u2193`:"See why nothing fits \u2193";
   $("#resSub").textContent=ok.length?"Sorted by fewest switches, then smallest power supply":"";

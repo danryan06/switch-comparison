@@ -12,7 +12,7 @@ stacked on the previous step's branch. Resume at the first step not marked DONE.
 | 4 Juniper Virtual Chassis port accounting | DONE (other front-panel families kept at 2/member, needs your OK) | review/4-juniper-vc-ports | review/3-enforce-schema | frontPanel replaced by reservedPorts {count, speedGbps}; EX4100 4x25G, EX4100-F 4x10G, EX4100-H 4x10G (12MP 2x10G) per Juniper HCT; sizer subtracts at actual speed |
 | 5 Stack limits, three-tier results | DONE | review/5-stack-tiers | review/4-juniper-vc-ports | With stacking on: main = one stack within maxMembers; collapsed 'Needs more than one stack' (with topology) and 'Can't stack: separate switches' groups; unchecked unchanged |
 | 6 Vendor image domains | DONE | review/6-image-domains | review/5-stack-tiers | Image source on another vendor's domain is now an error; no existing image fails, none changed |
-| 7 Multi-group PoE | TODO | | | |
+| 7 Multi-group PoE | DONE (fix proposed, needs your OK) | review/7-multigroup-poe | review/6-image-domains | Regression test (todo, expected failure) for 2 groups x 1 x 60 W on 90 W switches; UI note on conservative PoE; greedy placement fix proposed in PR, not implemented |
 | 8 Wrap-up | TODO | | | |
 
 ## Step 0 baseline (main at edb83ab, Node v22.23.5)
