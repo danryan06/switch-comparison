@@ -7,7 +7,7 @@
     "tech": "Switch Engine stacking",
     "bandwidthGbps": 40,
     "maxMembers": 8,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Up to 8 units. Two of the SFP+ uplink ports serve as 10G stacking ports (40G per unit). Stacking runs in Switch Engine mode only and does not need the 10G upgrade license"
   },
   "routing": {

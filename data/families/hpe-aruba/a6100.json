@@ -7,7 +7,7 @@
     "tech": "VSF",
     "bandwidthGbps": null,
     "maxMembers": 6,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Front-panel VSF over 1/10G SFP+ (AOS-CX 10.16.1006 or later). 12-port models stack only with other 12-port 6100s; 24- and 48-port models stack with each other. 12-port cannot stack with 24/48-port"
   },
   "routing": {

@@ -7,7 +7,7 @@
     "tech": "VSF",
     "bandwidthGbps": 40,
     "maxMembers": 8,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Front-panel stacking over the SFP+ uplinks"
   },
   "routing": {

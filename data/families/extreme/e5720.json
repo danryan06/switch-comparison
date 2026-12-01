@@ -7,7 +7,7 @@
     "tech": "EXOS stacking",
     "bandwidthGbps": 400,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Up to 8 members (400G per unit) over two built-in QSFP28 ports. Those ports become uplinks when not stacking; a network module provides separate uplinks. Stacking needs EXOS; can cross-stack with the 5520 at 50G"
   },
   "routing": {

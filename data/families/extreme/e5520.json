@@ -7,7 +7,7 @@
     "tech": "EXOS stacking",
     "bandwidthGbps": 160,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Up to 8 members (160G) over two built-in QSFP28 ports. Those ports become uplinks when not stacking; a network module provides separate uplinks. Stacking needs EXOS"
   },
   "routing": {

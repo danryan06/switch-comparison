@@ -12,7 +12,7 @@
     "tech": "ICX stacking",
     "bandwidthGbps": 9600,
     "maxMembers": 12,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Up to 8x 40/100G QSFP28 as stack ports, 12 members, up to 10 km, ISSU. Aggregate stack bandwidth up to 9.6 Tbps"
   },
   "routing": {

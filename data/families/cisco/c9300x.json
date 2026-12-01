@@ -7,7 +7,7 @@
     "tech": "StackWise-1T",
     "bandwidthGbps": 1000,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "480G when mixed with 9300. StackPower+"
   },
   "routing": {

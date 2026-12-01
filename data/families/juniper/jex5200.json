@@ -7,7 +7,7 @@
     "tech": "Virtual Chassis",
     "bandwidthGbps": 400,
     "maxMembers": 10,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Two dedicated rear 100G QSFP28 ports, 400 Gbps full-duplex per switch. Separate from the optional front uplink module, so stacking does not consume uplinks. Branded as HPE Networking EX5200, runs Junos OS"
   },
   "routing": {

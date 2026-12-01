@@ -7,7 +7,7 @@
     "tech": "VSF",
     "bandwidthGbps": null,
     "maxMembers": 10,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Front-panel VSF up to 10 members; stacks only with other 6300L models (not 6300M or 6300F)"
   },
   "routing": {

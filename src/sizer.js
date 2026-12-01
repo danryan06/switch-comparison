@@ -21,7 +21,7 @@ export function buildModel(DATA) {
   for (const f of DATA.families) {
     FAM[f.id] = {
       v: f.vendor, vendorSlug: f.vendorSlug || "", name: f.family, role: f.role || "access",
-      stack: { t: f.stacking.tech, bw: f.stacking.bandwidthGbps, max: f.stacking.maxMembers, fp: f.stacking.frontPanel, note: f.stacking.note },
+      stack: { t: f.stacking.tech, bw: f.stacking.bandwidthGbps, max: f.stacking.maxMembers, rp: f.stacking.reservedPorts || null, note: f.stacking.note },
       mlag: f.mlag || null, l3: f.routing.tier, l3t: f.routing.summary, bgp: f.routing.bgp, routes: f.routeScale, mac: f.macTable,
       macsec: f.macsec, buf: f.buffer, psuFru: f.power.psuFieldReplaceable, red: f.power.redundancy, fanFru: f.fansFieldReplaceable,
       power: f.power.summary, lic: f.licensing, src: f.source, xsrc: f.additionalSources || [], famVerify: f.verify || [],
@@ -32,6 +32,8 @@ export function buildModel(DATA) {
       ports: (m.accessPorts || []).map(p => [p.count, p.speedGbps, p.poeWatts, p.media || "rj45"]),
       fabric: (m.fabricPorts || []).map(p => [p.count, p.speedGbps, p.media || "qsfp"]),
       up: m.uplinks || null,
+      /* Uplink ports this model gives up to the stack: { count, speedGbps } per member, or null. */
+      rp: m.stackReservedPorts !== undefined ? m.stackReservedPorts : f.stacking.reservedPorts || null,
       psu: (m.poeBudgets || []).map(b => [b.config, b.watts, b.verify ? 1 : 0]),
       sw: m.switchingGbps, fwd: m.forwardingMpps, name: m.description || "", note: m.note || "", ff: m.formFactor || "1RU",
       src: m.source || f.source, fanless: !!m.fanless, pd: m.poweredBy || "", routes: m.routeScale || "", mac: m.macTable || "",
@@ -75,15 +77,34 @@ export function portsFeasible(s, dem, u) {
   return true;
 }
 
+/* Uplink ports one member gives up to the stack, out of option o, counting only ports at or above
+   the requested speed. rp.speedGbps null means the stack takes the uplinks themselves (Aruba VSF);
+   a number means those ports are removed from the uplinks of that speed, and cost nothing when
+   that speed is below the request (they were not counted anyway). */
+export function stackReserved(rp, o, upS) {
+  if (!rp) return 0;
+  const counted = o.p.reduce((a, x) => a + (x[1] >= upS ? x[0] : 0), 0);
+  if (rp.speedGbps === null || rp.speedGbps === undefined) return Math.min(rp.count, counted);
+  if (rp.speedGbps < upS) return 0;
+  return Math.min(rp.count, o.p.reduce((a, x) => a + (x[1] === rp.speedGbps ? x[0] : 0), 0));
+}
+
 /* Uplinks at or above the requested speed across u switches, using the best uplink option.
-   Front-panel stacking (Aruba VSF) uses two uplink ports per member. */
+   When the switches are stacked, each member loses the ports its stack reserves (s.rp):
+   for example 2 per member on Aruba VSF, 4x 25G on EX4100, 4x 10G on EX4100-F.
+   per is the best single-switch count before any stacking reservation. */
 export function uplinkAvail(model, s, req, u) {
-  if (!s.up) return { n: 0, opt: null, vsf: 0, per: 0 };
-  let best = 0, opt = null;
-  for (const o of model.U[s.up]) { const n = o.p.reduce((a, x) => a + (x[1] >= req.upS ? x[0] : 0), 0); if (n > best) { best = n; opt = o; } }
-  let total = best * u, vsf = 0;
-  if (model.FAM[s.fam].stack.fp && req.stack && u > 1) { vsf = 2 * u; total = Math.max(0, total - vsf); }
-  return { n: total, opt, vsf, per: best };
+  if (!s.up) return { n: 0, opt: null, stk: 0, stkSpeed: null, per: 0 };
+  const stacked = !!(req.stack && u > 1 && s.rp);
+  let per = 0, best = -1, opt = null, lost = 0;
+  for (const o of model.U[s.up]) {
+    const n = o.p.reduce((a, x) => a + (x[1] >= req.upS ? x[0] : 0), 0);
+    const r = stacked ? stackReserved(s.rp, o, req.upS) : 0;
+    per = Math.max(per, n);
+    if (n - r > best) { best = n - r; opt = o; lost = r; }
+  }
+  if (per === 0) opt = null;
+  return { n: Math.max(0, best) * u, opt, stk: lost * u, stkSpeed: lost ? (s.rp.speedGbps ?? null) : null, per };
 }
 
 /* Sizes one model against a request. Returns null when the model is out of scope,
@@ -132,7 +153,7 @@ export function sizeOne(model, s, req) {
     if (s.ff !== "1RU") notes.push({ t: s.ff + (s.fanless ? ", fanless" : "") });
     if (s.pd) notes.push({ t: "Can be PoE powered" });
     if (req.stack && f.stack.max !== null && f.stack.max > 1 && u > f.stack.max) notes.push({ w: 1, t: `Exceeds the ${f.stack.max}-member ${f.stack.t} limit` });
-    if (up.vsf) notes.push({ w: 1, t: `VSF stacking uses ${up.vsf} uplink ports, leaving ${up.n}` });
+    if (up.stk) notes.push({ w: 1, t: `${/stack/i.test(f.stack.t) ? f.stack.t : f.stack.t + " stacking"} uses ${up.stk} uplink ports${up.stkSpeed ? ` (${spdLabel(up.stkSpeed)})` : ""}, leaving ${up.n}` });
     if (req.l3 === "bgp" && s.fam.startsWith("c") && s.fam !== "c9350") notes.push({ t: "BGP needs Network Advantage" });
     if (req.l3 === "ospf" && s.fam.startsWith("c9200")) notes.push({ t: "Full OSPF needs Network Advantage" });
     if (model.upMod[s.up] && req.upN > 0) notes.push({ t: "Uplink module required: " + up.opt.n.split(":")[0] + " (sold separately)" });

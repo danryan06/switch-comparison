@@ -7,7 +7,7 @@
     "tech": "VSF",
     "bandwidthGbps": null,
     "maxMembers": 4,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Front-plane VSF over the SFP+ ports, up to 4 members, including long-range 10G links between sites"
   },
   "routing": {

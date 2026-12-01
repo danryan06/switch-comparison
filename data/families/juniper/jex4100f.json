@@ -3,12 +3,15 @@
   "vendor": "Juniper",
   "family": "EX4100-F",
   "source": "jex4100f",
+  "additionalSources": [
+    "jex4100fhct"
+  ],
   "stacking": {
     "tech": "Virtual Chassis",
     "bandwidthGbps": 80,
     "maxMembers": 10,
-    "frontPanel": true,
-    "note": "Stacks over the 4x 10G SFP+ VC/uplink ports, which can be reconfigured as uplinks. Mixes with any EX4100-F model"
+    "reservedPorts": { "count": 4, "speedGbps": 10 },
+    "note": "Stacks over the 4x 10G SFP+ VC/uplink ports, which can be reconfigured as uplinks. Mixes with any EX4100-F model. Each member reserves the 4 SFP+ VC ports when stacked, on 12-, 24- and 48-port models alike (Juniper HCT: Virtual Chassis Port Count 4, Port Type SFP+)"
   },
   "routing": {
     "tier": "full",

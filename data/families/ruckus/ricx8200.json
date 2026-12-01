@@ -8,7 +8,7 @@
     "tech": "ICX stacking",
     "bandwidthGbps": 1200,
     "maxMembers": 12,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Stacks over 1/10/25G SFP28 (or 10G SFP+ on C08PF), up to 12 members and 10 km. Aggregate stack bandwidth up to 1.2 Tbps"
   },
   "routing": {

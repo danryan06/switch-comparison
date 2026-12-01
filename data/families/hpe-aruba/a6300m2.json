@@ -7,7 +7,7 @@
     "tech": "VSF",
     "bandwidthGbps": 200,
     "maxMembers": 10,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Front-panel VSF up to 10 members; stacks with other 6300M and 6300F models but not 6300L. QSFP28 models stack at 400 Gbps using QSFP56-to-SFP56 DACs"
   },
   "routing": {

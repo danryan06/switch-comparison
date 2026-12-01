@@ -11,7 +11,7 @@
     "tech": "FortiLink",
     "bandwidthGbps": null,
     "maxMembers": null,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "No hardware stacking. A FortiGate manages 8 to 300 switches (model dependent) as one fabric with automatic inter-switch links"
   },
   "routing": {

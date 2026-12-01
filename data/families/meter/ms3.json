@@ -12,7 +12,7 @@
     "tech": "None",
     "bandwidthGbps": null,
     "maxMembers": 1,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "No hardware stacking. Cloud-managed via the Meter dashboard / Meter Network Operating System. Typical designs pair S3 as a small site core with S1/S2 access"
   },
   "routing": {

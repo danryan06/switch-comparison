@@ -3,12 +3,15 @@
   "vendor": "Juniper",
   "family": "EX4100",
   "source": "jex4100",
+  "additionalSources": [
+    "jex4100hct"
+  ],
   "stacking": {
     "tech": "Virtual Chassis",
     "bandwidthGbps": 200,
     "maxMembers": 10,
-    "frontPanel": true,
-    "note": "Stacks over the 4x 25G SFP28 front ports, which default to Virtual Chassis and can be reconfigured as uplinks. Mixes with any EX4100 model"
+    "reservedPorts": { "count": 4, "speedGbps": 25 },
+    "note": "Stacks over the 4x 25G SFP28 front ports, which default to Virtual Chassis and can be reconfigured as uplinks. Mixes with any EX4100 model. Each member reserves the 4 SFP28 VC ports when stacked (Juniper HCT: Virtual Chassis Port Count 4, Port Type SFP28)"
   },
   "routing": {
     "tier": "full",

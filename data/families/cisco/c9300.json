@@ -7,7 +7,7 @@
     "tech": "StackWise-480",
     "bandwidthGbps": 480,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "StackPower shares PSUs across up to 4 members (8 with XPS-2200)"
   },
   "routing": {
