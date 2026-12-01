@@ -68,7 +68,43 @@ describe('validate: catches broken data', () => {
   test('access port speed outside the allowed set', () => {
     const d = fresh();
     firstModel(d).accessPorts[0].speedGbps = 3;
-    assert.ok(has(errorsOf(d), /speedGbps 3 not in/));
+    assert.ok(has(errorsOf(d), /schema: \/models\/0\/accessPorts\/0\/speedGbps must be one of 1, 2.5, 5, 10, 25 \(got 3\)/));
+  });
+  test('missing required field (forwardingMpps)', () => {
+    const d = fresh();
+    delete firstModel(d).forwardingMpps;
+    assert.ok(has(errorsOf(d), /schema: \/models\/0 is missing required property "forwardingMpps"/));
+  });
+  test('missing required family field', () => {
+    const d = fresh();
+    delete d.families[0].macsec;
+    assert.ok(has(errorsOf(d), /schema: \(root\) is missing required property "macsec"/));
+  });
+  test('fractional port count', () => {
+    const d = fresh();
+    firstModel(d).accessPorts[0].count = 23.5;
+    assert.ok(has(errorsOf(d), /schema: \/models\/0\/accessPorts\/0\/count must be integer \(got 23.5\)/));
+  });
+  test('stacking.maxMembers must be an integer or null', () => {
+    for (const bad of [2.5, '8', 0]) {
+      const d = fresh();
+      d.families[0].stacking.maxMembers = bad;
+      assert.ok(has(errorsOf(d), /schema: \/stacking\/maxMembers must be/), String(bad));
+    }
+    const d = fresh();
+    d.families[0].stacking.maxMembers = null;
+    assert.deepEqual(errorsOf(d), []);
+  });
+  test('the schema is used even when the caller does not pass it', () => {
+    const d = loadData();
+    delete d.families[0].models[0].forwardingMpps;
+    assert.ok(has(validate(d).errors, /missing required property "forwardingMpps"/));
+  });
+  test('an unsupported schema keyword fails loudly instead of being ignored', () => {
+    const d = fresh();
+    d.schema = structuredClone(d.schema);
+    d.schema.properties.id.format = 'slug';
+    assert.throws(() => validate(d), /keyword "format" .* is not enforced/);
   });
   test('accessory part with a bad category', () => {
     const d = fresh();

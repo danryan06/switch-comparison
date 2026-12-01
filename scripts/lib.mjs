@@ -38,20 +38,7 @@ export function loadData() {
   };
 }
 
-const SPEEDS = [1, 2.5, 5, 10, 25];
-const MEDIA = ['rj45', 'sfp'];
-const FABRIC_SPEEDS = [40, 50, 100, 200, 400];
-const FABRIC_MEDIA = ['sfp', 'qsfp', 'qsfp-dd'];
-const FORMS = ['1RU', '1.2RU', '2RU', 'Compact', 'Desktop'];
-const TIERS = ['l2', 'ospf', 'full'];
-const ROLES = ['access', 'aggregation'];
-const STATUSES = ['current', 'endOfSale', 'endOfSupport'];
-const MOUNTS = ['rack', 'desktop', 'wall', 'din'];
-const ACC_CATS = ['transceiver', 'dac', 'aoc', 'stacking'];
-const ACC_SPEEDS = [1, 10, 20, 25, 40, 50, 100, 120, 400];
-const ACC_FORMS = ['SFP', 'SFP+', 'SFP28', 'SFP56', 'QSFP+', 'QSFP28', 'QSFP56', 'QSFP-DD', 'SFP-DD', 'StackWise-480', 'StackWise-160', 'Stack', 'Kit'];
-const ACC_REACH = ['SR', 'LR', 'LRM', 'ER', 'SX', 'LX', 'LX/LH', 'LH', 'LX40', 'FX', 'T', 'SR4', 'LR4', 'USR', 'ZR', 'BiDi', 'CWDM'];
-const ACC_MEDIA = ['MMF', 'SMF', 'Copper', 'DAC', 'AOC', 'Stack', 'Kit'];
+/* Allowed values (speeds, media, form factors, enums) live only in data/schema.json; see checkSchema(). */
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 /* Every URL in the data ends up as an href, so it must be a single absolute https URL: no spaces,
    no trailing labels such as "(Transceiver Guide)", and a real host. */
@@ -61,15 +48,79 @@ export const isHttpsUrl = u => {
 };
 const URL_RULE = 'must be a valid https URL with no spaces';
 
+/* ---------- JSON Schema enforcement ----------
+   A small JSON Schema (2020-12 subset) checker, so data/schema.json is the single source of truth for
+   required properties, types, enums and constraints without adding dependencies. It supports exactly the
+   keywords below; any other keyword in the schema throws, so the schema cannot silently ask for a rule
+   that is not enforced. Undeclared properties are reported separately, as warnings (see validate()). */
+const ANNOTATIONS = new Set(['$schema', '$id', 'title', 'description', '$defs', '$comment', 'default', 'examples']);
+const KEYWORDS = new Set(['type', 'enum', 'const', 'required', 'properties', 'items', '$ref', 'pattern', 'minimum', 'maximum',
+  'exclusiveMinimum', 'exclusiveMaximum', 'minItems', 'maxItems', 'minLength', 'maxLength', 'uniqueItems']);
+const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
+const matchesType = (v, t) => t === 'integer' ? Number.isInteger(v) : t === 'number' ? typeof v === 'number' && Number.isFinite(v) : typeOf(v) === t;
+const show = v => JSON.stringify(v);
+
+export function checkSchema(schema, value, at = '', root = schema, errors = []) {
+  if (schema === true || schema === undefined) return errors;
+  if (schema.$ref !== undefined) {
+    const m = /^#\/\$defs\/([^/]+)$/.exec(schema.$ref);
+    if (!m || !root.$defs?.[m[1]]) throw new Error(`schema: unsupported or unknown $ref "${schema.$ref}"`);
+    checkSchema(root.$defs[m[1]], value, at, root, errors);
+  }
+  for (const k of Object.keys(schema))
+    if (!KEYWORDS.has(k) && !ANNOTATIONS.has(k)) throw new Error(`schema: keyword "${k}" at ${at || '/'} is not enforced by scripts/lib.mjs checkSchema()`);
+  const where = at || '(root)';
+  if (schema.type !== undefined) {
+    const types = [].concat(schema.type);
+    if (!types.some(t => matchesType(value, t))) { errors.push(`${where} must be ${types.join(' or ')} (got ${show(value)})`); return errors; }
+  }
+  if (schema.enum && !schema.enum.some(e => e === value)) errors.push(`${where} must be one of ${schema.enum.map(show).join(', ')} (got ${show(value)})`);
+  if ('const' in schema && schema.const !== value) errors.push(`${where} must be ${show(schema.const)}`);
+  if (typeof value === 'string') {
+    if (schema.pattern !== undefined && !new RegExp(schema.pattern, 'u').test(value)) errors.push(`${where} must match ${schema.pattern} (got ${show(value)})`);
+    if (schema.minLength !== undefined && [...value].length < schema.minLength) errors.push(`${where} must be at least ${schema.minLength} characters`);
+    if (schema.maxLength !== undefined && [...value].length > schema.maxLength) errors.push(`${where} must be at most ${schema.maxLength} characters`);
+  }
+  if (typeof value === 'number') {
+    if (schema.minimum !== undefined && !(value >= schema.minimum)) errors.push(`${where} must be >= ${schema.minimum} (got ${value})`);
+    if (schema.maximum !== undefined && !(value <= schema.maximum)) errors.push(`${where} must be <= ${schema.maximum} (got ${value})`);
+    if (schema.exclusiveMinimum !== undefined && !(value > schema.exclusiveMinimum)) errors.push(`${where} must be > ${schema.exclusiveMinimum} (got ${value})`);
+    if (schema.exclusiveMaximum !== undefined && !(value < schema.exclusiveMaximum)) errors.push(`${where} must be < ${schema.exclusiveMaximum} (got ${value})`);
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined && value.length < schema.minItems) errors.push(`${where} must have at least ${schema.minItems} item${schema.minItems === 1 ? '' : 's'}`);
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) errors.push(`${where} must have at most ${schema.maxItems} items`);
+    if (schema.uniqueItems && new Set(value.map(show)).size !== value.length) errors.push(`${where} must not repeat items`);
+    if (schema.items !== undefined) value.forEach((v, i) => checkSchema(schema.items, v, `${at}/${i}`, root, errors));
+  }
+  if (typeOf(value) === 'object') {
+    for (const k of schema.required || []) if (!(k in value)) errors.push(`${where} is missing required property "${k}"`);
+    for (const [k, sub] of Object.entries(schema.properties || {})) if (k in value) checkSchema(sub, value[k], `${at}/${k}`, root, errors);
+  }
+  return errors;
+}
+
+/* Loaded once for validate() when the caller does not pass data.schema. */
+let repoSchema;
+const familySchema = () => repoSchema ??= read('schema.json');
+
 export function validate(data, today = new Date().toISOString().slice(0, 10)) {
   const errors = [], warnings = [];
   const skus = new Set(), ids = new Set();
   const replacements = [];
+  /* Schema first: every required property, type (integer vs number), enum and constraint in data/schema.json.
+     The hand-written checks below cover rules a schema cannot express (references, cross-field rules). */
+  const S = data.schema || familySchema();
+  for (const f of data.families) {
+    const label = f.vendorSlug ? `families/${f.vendorSlug}/${f.id}` : `family ${f.id}`;
+    for (const e of checkSchema(S, f)) errors.push(`${label}: schema: ${e}`);
+  }
+  for (const a of data.accessories || [])
+    for (const e of checkSchema({ $ref: '#/$defs/accessoryCatalog' }, a, '', S)) errors.push(`accessories/${a.id || a.vendor}: schema: ${e}`);
 
   /* Lifecycle and rugged fields are allowed on a family (as a default) and on a model (overriding it). */
   const checkLifecycle = (at, lc) => {
     if (!lc) return;
-    if (!STATUSES.includes(lc.status)) errors.push(`${at}: lifecycle.status must be one of ${STATUSES.join(', ')}`);
     for (const k of ['endOfSaleDate', 'endOfSupportDate'])
       if (lc[k] !== undefined && !isDate(lc[k])) errors.push(`${at}: lifecycle.${k} must be a YYYY-MM-DD date`);
     if (lc.status !== 'current' && !lc.endOfSaleDate) errors.push(`${at}: lifecycle.status ${lc.status} needs endOfSaleDate`);
@@ -81,13 +132,10 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
   const checkRugged = (at, o) => {
     if (o.operatingTempC && !(o.operatingTempC.min < o.operatingTempC.max))
       errors.push(`${at}: operatingTempC.min must be less than max`);
-    for (const m of o.mounting || [])
-      if (!MOUNTS.includes(m)) errors.push(`${at}: mounting "${m}" must be one of ${MOUNTS.join(', ')}`);
   };
   const checkLimitation = (at, o, flagged) => {
     if (o.modelingLimitation === undefined) return;
-    if (typeof o.modelingLimitation !== 'boolean') errors.push(`${at}: modelingLimitation must be true or false`);
-    else if (o.modelingLimitation && !flagged) errors.push(`${at}: modelingLimitation is set but nothing is flagged`);
+    if (o.modelingLimitation === true && !flagged) errors.push(`${at}: modelingLimitation is set but nothing is flagged`);
     else if (o.modelingLimitation && !o.verifyNote) errors.push(`${at}: modelingLimitation needs a verifyNote describing the limitation`);
   };
   for (const [k, src] of Object.entries(data.sources))
@@ -96,28 +144,13 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
     const at = `family ${f.id}`;
     if (ids.has(f.id)) errors.push(`${at}: duplicate family id`);
     ids.add(f.id);
-    for (const k of ['vendor', 'family', 'source', 'routeScale', 'macTable', 'licensing'])
-      if (!f[k]) errors.push(`${at}: missing ${k}`);
     if (!data.sources[f.source]) errors.push(`${at}: unknown source "${f.source}"`);
     for (const k of f.additionalSources || [])
       if (!data.sources[k]) errors.push(`${at}: unknown additionalSources entry "${k}"`);
-    if (!TIERS.includes(f.routing?.tier)) errors.push(`${at}: routing.tier must be one of ${TIERS.join(', ')}`);
-    if (f.role !== undefined && !ROLES.includes(f.role)) errors.push(`${at}: role must be one of ${ROLES.join(', ')}`);
-    if (f.stacking?.maxMembers !== null && !(f.stacking?.maxMembers > 0)) errors.push(`${at}: stacking.maxMembers must be a number or null`);
-    if (f.mlag !== undefined) {
-      if (!f.mlag || typeof f.mlag !== 'object') errors.push(`${at}: mlag must be an object with tech and note`);
-      else {
-        if (!f.mlag.tech) errors.push(`${at}: mlag.tech is required when mlag is present`);
-        if (!f.mlag.note) errors.push(`${at}: mlag.note is required when mlag is present`);
-      }
-    }
-    if (!f.models?.length) errors.push(`${at}: no models`);
     if ((f.verify || []).length && !f.verifyNote) warnings.push(`${at}: flagged for verification without a verifyNote`);
     checkLimitation(at, f, (f.verify || []).length);
     checkLifecycle(at, f.lifecycle);
     checkRugged(at, f);
-    const badRed = r => typeof r?.supported !== 'boolean' || !r?.detail;
-    if (badRed(f.power?.redundancy)) errors.push(`${at}: power.redundancy needs supported (true/false) and detail`);
     for (const m of f.models || []) {
       const mt = `${m.sku} (${f.id})`;
       if (skus.has(m.sku)) errors.push(`${mt}: duplicate SKU`);
@@ -131,30 +164,16 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
       if (!access.length && !fabric.length) errors.push(`model ${m.sku}: needs at least one port (accessPorts or fabricPorts)`);
       let cap = 0;
       for (const p of access) {
-        if (!(p.count > 0)) errors.push(`${mt}: port group count must be > 0`);
-        if (!SPEEDS.includes(p.speedGbps)) errors.push(`${mt}: speedGbps ${p.speedGbps} not in ${SPEEDS.join('/')}`);
-        if (!(p.poeWatts >= 0)) errors.push(`${mt}: poeWatts must be >= 0`);
-        if (p.media && !MEDIA.includes(p.media)) errors.push(`${mt}: media must be ${MEDIA.join(' or ')}`);
         if (p.media === 'sfp' && p.poeWatts > 0) errors.push(`${mt}: SFP ports cannot carry PoE`);
         cap += p.count * p.poeWatts;
-      }
-      for (const p of fabric) {
-        if (!(p.count >= 1)) errors.push(`${mt}: fabricPorts count must be >= 1`);
-        if (!FABRIC_SPEEDS.includes(p.speedGbps)) errors.push(`${mt}: fabricPorts speedGbps ${p.speedGbps} not in ${FABRIC_SPEEDS.join('/')}`);
-        const media = p.media === undefined ? 'qsfp' : p.media;
-        if (!FABRIC_MEDIA.includes(media)) errors.push(`${mt}: fabricPorts media must be one of ${FABRIC_MEDIA.join(', ')}`);
       }
       const hasPoe = cap > 0, hasBudget = (m.poeBudgets || []).length > 0;
       if (hasPoe && !hasBudget) errors.push(`${mt}: PoE ports but no poeBudgets`);
       if (!hasPoe && hasBudget) errors.push(`${mt}: poeBudgets but no PoE ports`);
       for (const b of m.poeBudgets || []) {
-        if (!b.config || !(b.watts > 0)) errors.push(`${mt}: each poeBudget needs config and watts > 0`);
         if (b.watts > cap) warnings.push(`${mt}: "${b.config}" ${b.watts}W exceeds port capacity ${cap}W (ports x per-port max); the sizer uses ${cap}W`);
       }
       if (m.switchingGbps === null) warnings.push(`${mt}: switchingGbps not published (null)`);
-      else if (!(m.switchingGbps > 0)) errors.push(`${mt}: switchingGbps missing`);
-      if (m.redundancy && badRed(m.redundancy)) errors.push(`${mt}: redundancy needs supported (true/false) and detail`);
-      if (m.formFactor && !FORMS.includes(m.formFactor)) errors.push(`${mt}: formFactor must be one of ${FORMS.join(', ')}`);
       const flagged = (m.verify || []).length || (m.poeBudgets || []).some(b => b.verify);
       if (flagged && !m.verifyNote) warnings.push(`${mt}: flagged for verification without a verifyNote`);
       checkLimitation(mt, m, flagged);
@@ -169,44 +188,22 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
   let accParts = 0;
   for (const a of data.accessories || []) {
     const at = `accessories ${a.id || a.vendor || '?'}`;
-    if (!a.vendor) errors.push(`${at}: missing vendor`);
     if (!a.id) errors.push(`${at}: missing id`);
     else if (accIds.has(a.id)) errors.push(`${at}: duplicate accessories id`);
     else accIds.add(a.id);
-    if (!a.source) errors.push(`${at}: missing source`);
-    else if (!data.sources[a.source]) errors.push(`${at}: unknown source "${a.source}"`);
-    if (!a.opticsMatrixUrl) errors.push(`${at}: missing opticsMatrixUrl`);
-    else if (!isHttpsUrl(a.opticsMatrixUrl)) errors.push(`${at}: opticsMatrixUrl ${URL_RULE} (got "${a.opticsMatrixUrl}")`);
-    if (!a.parts?.length) errors.push(`${at}: no parts`);
+    if (a.source && !data.sources[a.source]) errors.push(`${at}: unknown source "${a.source}"`);
+    if (a.opticsMatrixUrl !== undefined && !isHttpsUrl(a.opticsMatrixUrl)) errors.push(`${at}: opticsMatrixUrl ${URL_RULE} (got "${a.opticsMatrixUrl}")`);
     const partKeys = new Set();
     for (const p of a.parts || []) {
       const pt = `${at} ${p.sku || '(no sku)'}`;
-      if (!p.sku) errors.push(`${pt}: missing sku`);
-      else {
+      if (p.sku) {
         const key = p.sku + '\0' + (p.category || '');
         if (partKeys.has(key)) errors.push(`${pt}: duplicate SKU+category in this vendor file`);
         else partKeys.add(key);
       }
-      if (!ACC_CATS.includes(p.category)) errors.push(`${pt}: category must be one of ${ACC_CATS.join(', ')}`);
-      if (p.speedGbps !== null && !ACC_SPEEDS.includes(p.speedGbps))
-        errors.push(`${pt}: speedGbps must be null or one of ${ACC_SPEEDS.join('/')}`);
-      if (!ACC_FORMS.includes(p.formFactor)) errors.push(`${pt}: formFactor must be one of ${ACC_FORMS.join(', ')}`);
-      if (!ACC_MEDIA.includes(p.media)) errors.push(`${pt}: media must be one of ${ACC_MEDIA.join(', ')}`);
-      if (!(typeof p.distanceM === 'number') || p.distanceM < 0) errors.push(`${pt}: distanceM must be a number >= 0`);
-      if (p.verified !== undefined && typeof p.verified !== 'boolean') errors.push(`${pt}: verified must be true or false`);
-      if (p.appliesTo !== undefined) {
-        if (!Array.isArray(p.appliesTo)) errors.push(`${pt}: appliesTo must be an array of family IDs`);
-        else for (const fid of p.appliesTo) {
-          if (typeof fid !== 'string' || !fid) errors.push(`${pt}: appliesTo entries must be non-empty strings`);
-          else if (!ids.has(fid)) errors.push(`${pt}: appliesTo unknown family id "${fid}"`);
-        }
-      }
-      if (p.category === 'transceiver') {
-        if (!p.reach) errors.push(`${pt}: transceiver needs reach`);
-        else if (!ACC_REACH.includes(p.reach)) errors.push(`${pt}: reach must be one of ${ACC_REACH.join(', ')}`);
-      } else if (p.reach !== undefined && p.reach !== null && !ACC_REACH.includes(p.reach)) {
-        errors.push(`${pt}: reach must be one of ${ACC_REACH.join(', ')}`);
-      }
+      if (Array.isArray(p.appliesTo))
+        for (const fid of p.appliesTo) if (typeof fid === 'string' && fid && !ids.has(fid)) errors.push(`${pt}: appliesTo unknown family id "${fid}"`);
+      if (p.category === 'transceiver' && p.reach === undefined) errors.push(`${pt}: transceiver needs reach`);
       accParts++;
     }
   }
@@ -230,8 +227,8 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
   const newest = Object.values(data.sources).map(s => s.retrieved).filter(isDate).sort().pop();
   if (!isDate(data.updated || '')) errors.push('data/index.json: updated must be a YYYY-MM-DD date');
   else if (newest && data.updated < newest) warnings.push(`data/index.json: updated (${data.updated}) is older than the newest source retrieved date (${newest}); bump it`);
-  if (data.schema) {
-    const S = data.schema, props = d => new Set(Object.keys(d?.properties || {}));
+  {
+    const props = d => new Set(Object.keys(d?.properties || {}));
     const famP = props(S), modP = props(S.$defs.model), accP = props(S.$defs.accessoryCatalog), partP = props(S.$defs.accessoryPart);
     const undeclared = new Map();
     const note = (where, o, allowed, extra = []) => { for (const k of Object.keys(o)) if (!allowed.has(k) && !extra.includes(k)) undeclared.set(`${where}.${k}`, (undeclared.get(`${where}.${k}`) || 0) + 1); };

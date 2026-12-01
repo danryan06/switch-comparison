@@ -82,6 +82,10 @@ A few decisions matter more than the rest, because they are where vendors descri
 
 **Rugged deployments are described, not inferred.** `ruggedized` marks a model built for harsh environments, with `operatingTempC`, `ipRating`, and `mounting` (`rack`, `desktop`, `wall`, `din`) giving the specifics. Like the other fields, a family value is the default and a model can override it. Browse and the sizer can filter to rugged models only.
 
+## Validation
+
+`npm run validate` enforces `data/schema.json` directly: every required property, type (including integer versus number, so a port count of 23.5 fails), enum, pattern, and numeric or length constraint is an error. The schema is the single source of truth for allowed values; `scripts/lib.mjs` has a small built-in checker (no dependencies) and throws if the schema uses a keyword it does not enforce. On top of the schema it checks what a schema cannot express: references to sources, uplink sets and family ids, duplicate SKUs, PoE ports versus budgets, SFP ports without PoE, lifecycle dates and cross-field rules.
+
 ## Verification flags
 
 Some values disagree between two places in the same datasheet, or had to be derived. These carry `verify: true` on a PoE budget, or a `verify` list plus a `verifyNote` on a model or family, and they show as an orange dot in Browse and are listed on the Needs checking page until someone confirms them. Flags that describe a limit of the schema rather than missing data also carry `modelingLimitation: true`; they are listed under Known modeling limitations, without an orange dot or a place in the open count. See CONTRIBUTING.md for the review workflow.
@@ -90,7 +94,7 @@ The validator also warns when a PoE budget exceeds what the ports could physical
 
 Every URL in the data (source `url`, a catalog's `opticsMatrixUrl`, a lifecycle `announcementUrl`, and image `source_page_url`) must be a single valid https URL with no spaces, because the page uses it directly as a link; anything else is an error.
 
-It also warns about housekeeping: sources or uplink sets that nothing references, sources with no `retrieved` date, a data date in `data/index.json` older than the newest source `retrieved` date, and properties that `data/schema.json` does not declare.
+It also warns about housekeeping: sources or uplink sets that nothing references, sources with no `retrieved` date, a data date in `data/index.json` older than the newest source `retrieved` date, and properties that `data/schema.json` does not declare (a warning, so a new field gets documented in the schema).
 
 For accessory images it checks that every catalog SKU appears exactly once in `data/accessory-images.json` (with an image or a reason), that each image's SKU exists in its vendor's catalog, that each file exists and is under 300 KB, and that each source is an https link on a vendor domain taken from `data/sources.json` or a catalog's `opticsMatrixUrl`. The sourcing rules are in CONTRIBUTING.md.
 
