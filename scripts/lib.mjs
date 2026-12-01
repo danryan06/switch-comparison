@@ -53,6 +53,13 @@ const ACC_FORMS = ['SFP', 'SFP+', 'SFP28', 'SFP56', 'QSFP+', 'QSFP28', 'QSFP56',
 const ACC_REACH = ['SR', 'LR', 'LRM', 'ER', 'SX', 'LX', 'LX/LH', 'LH', 'LX40', 'FX', 'T', 'SR4', 'LR4', 'USR', 'ZR', 'BiDi', 'CWDM'];
 const ACC_MEDIA = ['MMF', 'SMF', 'Copper', 'DAC', 'AOC', 'Stack', 'Kit'];
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+/* Every URL in the data ends up as an href, so it must be a single absolute https URL: no spaces,
+   no trailing labels such as "(Transceiver Guide)", and a real host. */
+export const isHttpsUrl = u => {
+  if (typeof u !== 'string' || !u || /\s/.test(u)) return false;
+  try { const x = new URL(u); return x.protocol === 'https:' && !!x.hostname; } catch { return false; }
+};
+const URL_RULE = 'must be a valid https URL with no spaces';
 
 export function validate(data, today = new Date().toISOString().slice(0, 10)) {
   const errors = [], warnings = [];
@@ -68,6 +75,7 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
     if (lc.status !== 'current' && !lc.endOfSaleDate) errors.push(`${at}: lifecycle.status ${lc.status} needs endOfSaleDate`);
     if (lc.status === 'current' && isDate(lc.endOfSaleDate || '') && lc.endOfSaleDate < today)
       warnings.push(`${at}: lifecycle.status is current but endOfSaleDate ${lc.endOfSaleDate} has passed`);
+    if (lc.announcementUrl !== undefined && !isHttpsUrl(lc.announcementUrl)) errors.push(`${at}: lifecycle.announcementUrl ${URL_RULE}`);
     for (const r of lc.replacement || []) replacements.push([at, r]);
   };
   const checkRugged = (at, o) => {
@@ -168,6 +176,7 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
     if (!a.source) errors.push(`${at}: missing source`);
     else if (!data.sources[a.source]) errors.push(`${at}: unknown source "${a.source}"`);
     if (!a.opticsMatrixUrl) errors.push(`${at}: missing opticsMatrixUrl`);
+    else if (!isHttpsUrl(a.opticsMatrixUrl)) errors.push(`${at}: opticsMatrixUrl ${URL_RULE} (got "${a.opticsMatrixUrl}")`);
     if (!a.parts?.length) errors.push(`${at}: no parts`);
     const partKeys = new Set();
     for (const p of a.parts || []) {
@@ -211,6 +220,7 @@ export function validate(data, today = new Date().toISOString().slice(0, 10)) {
   }
   for (const a of data.accessories || []) usedSrc.add(a.source);
   for (const [k, src] of Object.entries(data.sources)) {
+    if (!isHttpsUrl(src.url)) errors.push(`source ${k}: url ${URL_RULE} (got "${src.url}")`);
     if (!usedSrc.has(k)) warnings.push(`source ${k}: not referenced by any family, model, or accessory catalog`);
     if (!src.retrieved) warnings.push(`source ${k}: no retrieved date`);
     else if (!isDate(src.retrieved)) errors.push(`source ${k}: retrieved must be a YYYY-MM-DD date`);
@@ -330,6 +340,7 @@ export function validateAccessoryImages(data, file = path.join(ROOT, 'data', 'ac
       const u = String(e.source_page_url);
       const h = hostOf(u);
       if (!u.startsWith('https://')) errors.push(`${where}: source_page_url must be https`);
+      else if (!isHttpsUrl(u)) errors.push(`${where}: source_page_url ${URL_RULE}`);
       if (!hostAllowed(h, allowed)) errors.push(`${where}: source_page_url host "${h}" is not a vendor domain from data/sources.json or an opticsMatrixUrl`);
       else if (c && !hostAllowed(h, vendorHosts.get(e.vendor) || new Set())) warnings.push(`${where}: source_page_url host "${h}" is not one this vendor's catalog or families cite`);
     }

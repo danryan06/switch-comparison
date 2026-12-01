@@ -6,7 +6,7 @@ stacked on the previous step's branch. Resume at the first step not marked DONE.
 | Step | Status | Branch | Base | Summary |
 |---|---|---|---|---|
 | 0 Baseline | DONE | review/0-baseline | main (edb83ab) | Recorded npm test, validate and build results on main |
-| 1 HPE Aruba optics matrix URL | TODO | | | |
+| 1 HPE Aruba optics matrix URL | DONE | review/1-aruba-optics-url | review/0-baseline | Aruba opticsMatrixUrl now the HPE techdocs transceiver guide; all data URLs must be valid https with no spaces (validator + tests) |
 | 2 Meter sources | TODO | | | |
 | 3 Enforce the JSON Schema | TODO | | | |
 | 4 Juniper Virtual Chassis port accounting | TODO | | | |

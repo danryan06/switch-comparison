@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-27",
+  "updated": "2026-12-01",
   "families": [
     "families/cisco/c9200.json",
     "families/cisco/c9200l.json",

@@ -58,6 +58,22 @@ describe('validate: catches broken data', () => {
     delete p.reach;
     assert.ok(has(errorsOf(d), /transceiver needs reach/));
   });
+  test('opticsMatrixUrl that is not a single https URL', () => {
+    for (const bad of ['https://hpe.com/networking/support (Aruba Switch Transceiver Guide)', 'http://example.com/optics', 'not a url', 'https://']) {
+      const d = fresh();
+      d.accessories[0].opticsMatrixUrl = bad;
+      assert.ok(has(errorsOf(d), /opticsMatrixUrl must be a valid https URL with no spaces/), bad);
+    }
+  });
+  test('source url and lifecycle announcementUrl must be valid https URLs', () => {
+    const d = fresh();
+    const k = Object.keys(d.sources)[0];
+    d.sources[k].url = 'https://www.example.com/a datasheet.pdf';
+    d.families[0].lifecycle = { status: 'current', announcementUrl: 'www.example.com/eol' };
+    const errs = errorsOf(d);
+    assert.ok(has(errs, new RegExp(`source ${k}: url must be a valid https URL`)));
+    assert.ok(has(errs, /lifecycle.announcementUrl must be a valid https URL/));
+  });
   test('data date older than the newest source is a warning', () => {
     const d = fresh();
     d.updated = '2000-01-01';
