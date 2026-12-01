@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildModel, usableW, portsFeasible, uplinkAvail, stackReserved, stackSplit, sizeOne, sizeAll } from '../src/sizer.js';
+import { buildModel, usableW, portsFeasible, placePoe, uplinkAvail, stackReserved, stackSplit, sizeOne, sizeAll } from '../src/sizer.js';
 import { loadData } from '../scripts/lib.mjs';
 
 /* A small, hand-built catalog so each rule can be pinned down exactly. */
@@ -211,22 +211,80 @@ describe('sizeAll', () => {
   });
 });
 
-describe('multi-group PoE (conservative busiest-switch sizing)', () => {
+describe('multi-group PoE (port-aware device placement)', () => {
   test('one group: the busiest switch carries ceil(qty/u) devices (intentional)', () => {
     // Two 60 W devices in ONE group on 90 W switches: 2 switches, one device each.
     const r = sizeOne(model, sku('P90-8P'), req({ groups: [{ qty: 2, w: 60, spd: 1 }] }));
     assert.equal(r.u, 2);
     assert.equal(r.perSw, 60);
   });
-  /* Known limitation, kept as an expected failure so the suite stays green. Summing ceil(qty/u) across
-     separate groups puts one device of EVERY group on the same busiest switch: here 60 + 60 = 120 W on
-     each of two switches, so no number of 90 W switches ever fits, even though one device per switch
-     (60 W each) is valid. Proposed fix (needs your OK): pr/7-multigroup-poe.md. Remove `todo` once fixed. */
-  test('two groups of one 60 W device each fit on two 90 W switches', { todo: 'multi-group PoE over-counts; fix proposed, needs your OK' }, () => {
+  /* Regression (step 7): summing ceil(qty/u) across groups put one device of every group on the same switch,
+     120 W on each of two 90 W switches, so the model never fit. Placement puts one device on each switch. */
+  test('two groups of one 60 W device each fit on two 90 W switches', () => {
     const r = sizeOne(model, sku('P90-8P'), req({ groups: [{ qty: 1, w: 60, spd: 1, name: 'AP' }, { qty: 1, w: 60, spd: 1, name: 'Camera' }] }));
     assert.ok(!r.rej, `rejected: ${r.rej}`);
     assert.equal(r.u, 2);
     assert.equal(r.perSw, 60);
+    assert.deepEqual(r.place.loads, [60, 60]);
+    assert.deepEqual(r.place.groups, [[{ name: 'AP', n: 1, w: 60 }], [{ name: 'Camera', n: 1, w: 60 }]]);
+  });
+  test('three mixed groups match the hand-computed optimum', () => {
+    // 60 + 45 + 30 W on 90 W switches. One switch cannot carry 135 W; the old bound needed 135 W on every
+    // switch at any count. Best split on two switches: {60} and {45, 30} = 75 W, which is also optimal.
+    const r = sizeOne(model, sku('P90-8P'), req({ groups: [{ qty: 1, w: 60, spd: 1, name: 'A' }, { qty: 1, w: 45, spd: 1, name: 'B' }, { qty: 1, w: 30, spd: 1, name: 'C' }] }));
+    assert.equal(r.u, 2);
+    assert.equal(r.perSw, 75);
+    assert.deepEqual([...r.place.loads].sort((a, b) => a - b), [60, 75]);
+  });
+  test('headroom applies to the placed load', () => {
+    const r = sizeOne(model, sku('P90-8P'), req({ groups: [{ qty: 1, w: 60, spd: 1 }, { qty: 1, w: 20, spd: 1 }], head: 10 }));
+    assert.equal(r.u, 1);
+    assert.equal(Math.round(r.perSw), 88);
+  });
+  test('placement respects each switch\'s ports', () => {
+    // A-MG has 8x 5G/60 W and 16x 1G/30 W per switch. Ten 60 W devices cannot share one switch's
+    // eight 60 W ports, so two switches carry them, and no switch gets more than eight.
+    const pl = placePoe(sku('A-MG'), [{ qty: 10, w: 60, spd: 1, name: 'AP' }, { qty: 20, w: 15, spd: 1, name: 'Phone' }], 2);
+    assert.ok(pl);
+    for (const g of pl.groups) assert.ok((g.find(x => x.name === 'AP')?.n || 0) <= 8);
+    assert.equal(placePoe(sku('A-MG'), [{ qty: 17, w: 60, spd: 1 }], 2), null, 'more 60 W devices than 60 W ports');
+    assert.equal(placePoe(sku('A-24P'), [{ qty: 20, w: 30, spd: 1 }], 1, [{ qty: 5, w: 0, spd: 1, m: 'rj45' }]), null, 'leftover ports must still hold the data ports');
+  });
+  test('the lower bound is reported, and reached when the split is perfect', () => {
+    const pl = placePoe(sku('P90-8P'), [{ qty: 2, w: 60, spd: 1 }, { qty: 2, w: 30, spd: 1 }], 2);
+    assert.equal(pl.lb, 90);
+    assert.equal(pl.max, 90);
+  });
+});
+
+describe('PoE placement on the real catalog', () => {
+  const real = buildModel(loadData());
+  const sizedAll = q => real.SKUS.map(s => sizeOne(real, s, q)).filter(r => r && !r.rej);
+  test('single-group results are identical to the old ceil(qty/u) rule', () => {
+    for (const [qty, w, spd] of [[31, 30, 1], [60, 15.4, 1], [100, 30, 1], [25, 60, 2.5], [9, 90, 1]]) {
+      const head = 10;
+      for (const r of sizedAll(req({ groups: [{ qty, w, spd, name: 'g' }], head, stack: false })))
+        assert.ok(Math.abs(r.perSw - Math.ceil(qty / r.u) * w * (1 + head / 100)) < 1e-9, `${r.s.sku} x${r.u}: ${r.perSw}`);
+    }
+  });
+  test('mixed groups: never above the old bound, every switch within its supply and ports', () => {
+    const groups = [{ qty: 14, w: 45, spd: 5, name: 'AP' }, { qty: 50, w: 7, spd: 1, name: 'Phone' }, { qty: 9, w: 15.4, spd: 1, name: 'Camera' }];
+    const q = req({ groups, data: 20, head: 0, stack: false });
+    let better = 0;
+    for (const r of sizedAll(q)) {
+      const bound = groups.reduce((a, g) => a + Math.ceil(g.qty / r.u) * g.w, 0);
+      assert.ok(r.perSw <= bound + 1e-9, `${r.s.sku}: above the old bound`);
+      if (r.perSw < bound - 1e-9) better++;
+      if (!r.place) continue;
+      assert.equal(r.place.loads.length, r.u);
+      for (const [i, load] of r.place.loads.entries()) {
+        assert.ok(usableW(r.s, r.cfg) >= load, `${r.s.sku} switch ${i + 1}: supply`);
+        const dem = r.place.groups[i].map(x => ({ qty: x.n, w: x.w, spd: groups.find(g => g.name === x.name).spd, m: 'rj45' }));
+        assert.ok(portsFeasible(r.s, dem, 1), `${r.s.sku} switch ${i + 1}: ports`);
+      }
+      assert.equal(r.place.groups.flat().reduce((a, x) => a + x.n, 0), 14 + 50 + 9, 'every device placed');
+    }
+    assert.ok(better > 0, 'placement improves on the old bound somewhere');
   });
 });
 

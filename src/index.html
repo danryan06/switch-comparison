@@ -123,6 +123,8 @@ input[type=text],input[type=number],select{width:100%;border:1px solid var(--lin
 .bar i{display:block;height:100%;background:var(--ok)}
 .bar i.hi{background:var(--poe)}
 .notes{display:flex;flex-direction:column;gap:3px;margin-top:10px}
+.place{margin-top:10px;font-size:13px;color:var(--muted)}
+.place ul{margin:4px 0 0;padding-left:18px}
 .note{font-size:13px;color:var(--muted);padding-left:14px;position:relative}
 .note::before{content:"";position:absolute;left:3px;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
 .note.w{color:var(--warn)}
@@ -387,7 +389,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
       <div class="results">
         <div class="summary" id="reqSummary"></div>
         <div class="resHead"><h2 id="resTitle">Results</h2><div class="barActs"><button type="button" class="ghost" id="copySizeLink">Copy link</button><p id="resSub"></p></div></div>
-        <p class="small poeNote" id="poeNote" hidden>PoE is sized conservatively: with several switches, the supply must cover the busiest switch carrying its share of every device group at once (for example 2 groups of 1 device each count as both devices on one switch). With several small groups this can overstate the load, so a design may fit with fewer switches or smaller supplies than shown.</p>
+        <p class="small poeNote" id="poeNote" hidden>PoE is sized for the busiest switch after spreading the devices across the switches, heaviest first, within each switch's ports. Each result shows the placement it was sized on.</p>
         <div id="resList"></div>
         <div id="resMore"></div>
         <details class="rej tier" id="multiBox"><summary id="multiSum"></summary><p class="small">These would work as switches, but not as one stack: each needs more members than its stacking technology allows. They are not ranked with the fits above.</p><ul id="multiList"></ul></details>
@@ -692,6 +694,17 @@ function runSize(){
 }
 let showAll=false,deb;
 function runSizeDebounced(){clearTimeout(deb);deb=setTimeout(runSize,250)}
+/* Which devices the PoE supply was sized for on each switch. Consecutive switches with the same devices are merged. */
+function placeHTML(r){
+  if(!r.place||r.u<2)return "";
+  const head=readReq().head,k=1+head/100,rows=[];
+  r.place.groups.forEach((g,i)=>{
+    const what=g.length?g.map(x=>`${fmt(x.n)} ${x.name}`).join(", "):"No powered devices";
+    const last=rows[rows.length-1];
+    if(last&&last.what===what&&last.w===r.place.loads[i])last.to=i+1;else rows.push({from:i+1,to:i+1,what,w:r.place.loads[i]});
+  });
+  return `<div class="place">PoE placement per switch${head?`, incl. ${head}% headroom`:""}${r.place.max<=r.place.lb+1e-9?" (optimal)":""}<ul>${rows.map(x=>`<li>${x.from===x.to?`Switch ${x.from}`:`Switches ${x.from} to ${x.to}`}: ${esc(x.what)} (${fmt(Math.round(x.w*k))} W${x.from===x.to?"":" each"})</li>`).join("")}</ul></div>`;
+}
 function resultCard(r,best){
   const s=r.s;
   const bud=r.cfg?usableW(s,r.cfg)*r.u:0,pct=bud?Math.round(r.W/bud*100):0;
@@ -704,6 +717,7 @@ function resultCard(r,best){
       <div>PoE${r.cfg?`<b>${fmt(Math.round(r.W))} of ${fmt(bud)} W (${pct}%)</b>${esc(r.cfg[0])} per switch${r.u>1?`, busiest switch ${fmt(Math.round(r.perSw))} W`:""}<div class="bar"><i class="${pct>85?"hi":""}" style="width:${Math.min(pct,100)}%"></i></div>`:`<b>Not needed</b>`}</div>
       <div>Uplinks<b>${r.up.n} available at ${spdLabel(readReq().upS)}+</b>${esc(r.up.opt?r.up.opt.n:"")}</div>
     </div>
+    ${placeHTML(r)}
     ${r.notes.length?`<div class="notes">${r.notes.map(n=>`<span class="note ${n.w?"w":""}">${esc(n.t)}</span>`).join("")}</div>`:""}
   </article>`;
 }
