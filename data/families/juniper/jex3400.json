@@ -4,12 +4,18 @@
   "family": "EX3400",
   "role": "access",
   "source": "jex3400",
+  "additionalSources": [
+    "jex3400hct"
+  ],
   "stacking": {
     "tech": "Virtual Chassis",
     "bandwidthGbps": 160,
     "maxMembers": 10,
-    "reservedPorts": { "count": 2, "speedGbps": null },
-    "note": "Stacks over the two 40G QSFP+ ports by default (160 Gbps interconnect) or over the 1/10G SFP+ uplinks (80 Gbps). QSFP+ ports can be reconfigured as network uplinks"
+    "reservedPorts": {
+      "count": 2,
+      "speedGbps": 40
+    },
+    "note": "Stacks over the two 40G QSFP+ ports by default (160 Gbps interconnect) or over the 1/10G SFP+ uplinks (80 Gbps). QSFP+ ports can be reconfigured as network uplinks. Each member reserves the 2 QSFP+ VC ports when stacked (Juniper HCT: Virtual Chassis Port Count 2, Port Type QSFP+)"
   },
   "routing": {
     "tier": "full",

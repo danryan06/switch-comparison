@@ -788,7 +788,7 @@ function cellText(s,c){
   if(c.k==="w")return maxW(s)?maxW(s)+"W":"None";
   if(c.k==="bud")return budText(s);
   if(c.k==="up")return upText(s);
-  if(c.k==="stk")return f.stack.max===1?"None":f.stack.t+(f.stack.max?", "+f.stack.max:"");
+  if(c.k==="stk")return s.smax===1?"None":f.stack.t+(s.smax?", "+s.smax:"");
   if(c.k==="mlag")return f.mlag?f.mlag.tech:"-";
   if(c.k==="l3")return f.bgp?"Yes":"No";
   if(c.k==="sw")return s.sw===null?"Not published":s.sw+" Gbps";
@@ -809,7 +809,7 @@ function cellHTML(s,c){
   if(c.k==="w")return `<td>${maxW(s)?maxW(s)+"W":"None"}</td>`;
   if(c.k==="bud")return `<td class="num">${budText(s)}</td>`;
   if(c.k==="up")return `<td>${esc(upText(s))}</td>`;
-  if(c.k==="stk")return `<td>${f.stack.max===1?"None":esc(f.stack.t)+(f.stack.max?", "+f.stack.max:"")}</td>`;
+  if(c.k==="stk")return `<td>${s.smax===1?"None":esc(f.stack.t)+(s.smax?", "+s.smax:"")}</td>`;
   if(c.k==="mlag")return `<td>${f.mlag?esc(f.mlag.tech):"-"}</td>`;
   if(c.k==="l3")return `<td>${f.bgp?"Yes":"No"}</td>`;
   if(c.k==="sw")return `<td class="num">${s.sw===null?"Not published":fmt(s.sw)+" Gbps"}</td>`;
@@ -823,8 +823,8 @@ function filteredBrowseRows(){
     if(q&&!(s.sku+" "+displaySku(s)+" "+s.name+" "+f.name+" "+f.v).toLowerCase().includes(q))return false;
     if(life==="current"&&!isCur(s))return false;if(life==="eos"&&isCur(s))return false;
     if(rug==="yes"&&!s.rug)return false;
-    if(stk==="yes"&&!(typeof f.stack.max==="number"&&f.stack.max>1))return false;
-    if(stk==="no"&&typeof f.stack.max==="number"&&f.stack.max>1)return false;
+    if(stk==="yes"&&!(typeof s.smax==="number"&&s.smax>1))return false;
+    if(stk==="no"&&typeof s.smax==="number"&&s.smax>1)return false;
     if(poe===0&&maxW(s)>0)return false;if(poe>0&&maxW(s)<poe)return false;
     if(np&&totalPorts(s)!==np)return false;if(red&&(red==="yes")!==s.red.supported)return false;if(spd&&maxSpd(s)<spd)return false;if(med&&!s.ports.some(p=>p[3]===med))return false;return true});
   let col=COLS.find(c=>c.k===sortKey&&colVisible(c));
@@ -950,7 +950,7 @@ function specRows(s){const f=FAM[s.fam];
   ["Access ports",portsText(s)],["Fabric ports",fabricText(s)],["Max PoE per port",poeLabel(maxW(s))],
   ["PoE budget",s.psu.length?s.psu.map(p=>{const u=usableW(s,p);return `${esc(p[0])}: ${fmt(u)} W`+(u<p[1]?` (capped by ports; vendor lists ${fmt(p[1])} W)`:"")}).join("<br>"):"None",1],
   ["Uplinks",s.up?U[s.up].map(o=>o.n).join("<br>"):"-",1],
-  ["Stacking",f.stack.max===1?"Not stackable":f.stack.max?`${f.stack.t}, up to ${f.stack.max} members${f.stack.bw?`, ${f.stack.bw} Gbps`:""}`:`${f.stack.t} (no hardware stacking)`],
+  ["Stacking",s.smax===1?"Not stackable":s.smax?`${f.stack.t}, up to ${s.smax} members${f.stack.bw?`, ${f.stack.bw} Gbps`:""}`:`${f.stack.t} (no hardware stacking)`],
   ["Stacking notes",f.stack.note],
   ["Multichassis LAG",f.mlag?`${esc(f.mlag.tech)}. ${esc(f.mlag.note)}`:"Not listed",1],
   ["Routing",f.l3t],["IPv4 route scale (as stated)",s.routes||f.routes],["MAC table",s.mac||f.mac],["MACsec",f.macsec],["Packet buffer",s.buf||f.buf],

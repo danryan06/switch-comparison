@@ -3,12 +3,18 @@
   "vendor": "Juniper",
   "family": "EX4000",
   "source": "jex4000",
+  "additionalSources": [
+    "jex4000hct"
+  ],
   "stacking": {
     "tech": "Virtual Chassis",
     "bandwidthGbps": null,
     "maxMembers": 6,
-    "reservedPorts": { "count": 2, "speedGbps": null },
-    "note": "Stacks over 2x 10G SFP+ front ports that default to Virtual Chassis and can be reconfigured as network ports. Mixes with any EX4000 model"
+    "reservedPorts": {
+      "count": 2,
+      "speedGbps": 10
+    },
+    "note": "Stacks over 2x 10G SFP+ front ports that default to Virtual Chassis and can be reconfigured as network ports. Mixes with any EX4000 model. Each member reserves the 2 SFP+ VC ports when stacked (Juniper HCT: Virtual Chassis Port Count 2, Port Type SFP+; the 8P lists none)"
   },
   "routing": {
     "tier": "full",
@@ -33,6 +39,10 @@
   "models": [
     {
       "sku": "EX4000-8P",
+      "stackReservedPorts": {
+        "count": 2,
+        "speedGbps": null
+      },
       "accessPorts": [
         {
           "count": 8,
@@ -53,7 +63,7 @@
         "forwardingMpps",
         "stacking"
       ],
-      "verifyNote": "Datasheet marks forwarding rates as under test, and lists 0 VC ports for the 8P while saying VC mixes with any EX4000 model",
+      "verifyNote": "Datasheet marks forwarding rates as under test, and lists 0 VC ports for the 8P while saying VC mixes with any EX4000 model. Stacking: the Juniper HCT lists Virtual Chassis Port Count \"-\" for this model (2 SFP+ on every other EX4000) while still listing up to 6 devices in a Virtual Chassis, so the sizer keeps the generic 2-uplinks-per-member rule here until Juniper confirms which ports it stacks over",
       "formFactor": "Compact",
       "fanless": true,
       "note": "No dedicated Virtual Chassis ports are listed for this model"

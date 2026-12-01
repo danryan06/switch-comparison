@@ -34,6 +34,8 @@ export function buildModel(DATA) {
       up: m.uplinks || null,
       /* Uplink ports this model gives up to the stack: { count, speedGbps } per member, or null. */
       rp: m.stackReservedPorts !== undefined ? m.stackReservedPorts : f.stacking.reservedPorts || null,
+      /* Stack member limit for this model: the family's maxMembers unless the model overrides it (1 = cannot stack). */
+      smax: m.stackMaxMembers !== undefined ? m.stackMaxMembers : f.stacking.maxMembers,
       psu: (m.poeBudgets || []).map(b => [b.config, b.watts, b.verify ? 1 : 0]),
       sw: m.switchingGbps, fwd: m.forwardingMpps, name: m.description || "", note: m.note || "", ff: m.formFactor || "1RU",
       src: m.source || f.source, fanless: !!m.fanless, pd: m.poweredBy || "", routes: m.routeScale || "", mac: m.macTable || "",
@@ -207,7 +209,7 @@ export function sizeOne(model, s, req) {
     let cfg = null; if (W > 0) { cfg = cfgs.find(c => usableW(s, c) >= perSw); if (!cfg) continue; }
     const notes = [];
     if (!isCur(s)) notes.push({ w: 1, t: lcShort(s) });
-    if (req.stack && u > 1 && f.stack.max === null) notes.push({ t: `No hardware stack: managed as one fabric via ${f.stack.t}` });
+    if (req.stack && u > 1 && s.smax === null) notes.push({ t: `No hardware stack: managed as one fabric via ${f.stack.t}` });
     if (req.l3 !== "l2" && f.v === "Fortinet") notes.push({ t: "Routing needs Advanced Features license" });
     if (s.ff !== "1RU") notes.push({ t: s.ff + (s.fanless ? ", fanless" : "") });
     if (s.pd) notes.push({ t: "Can be PoE powered" });
@@ -217,11 +219,11 @@ export function sizeOne(model, s, req) {
     if (model.upMod[s.up] && req.upN > 0) notes.push({ t: "Uplink module required: " + up.opt.n.split(":")[0] + " (sold separately)" });
     if (s.note) notes.push({ t: s.note });
     let tier = "fit", reason = "", stacks = null;
-    if (req.stack && u > 1 && f.stack.max === 1) {
+    if (req.stack && u > 1 && s.smax === 1) {
       tier = "separate"; reason = `Not stackable: ${u} separate switches`;
-    } else if (req.stack && u > 1 && f.stack.max !== null && u > f.stack.max) {
-      stacks = stackSplit(u, f.stack.max); tier = "multi";
-      reason = `${stacks.length} stacks (${stacks.join(" + ")}): ${f.stack.t} allows ${f.stack.max} members`;
+    } else if (req.stack && u > 1 && s.smax !== null && u > s.smax) {
+      stacks = stackSplit(u, s.smax); tier = "multi";
+      reason = `${stacks.length} stacks (${stacks.join(" + ")}): ${f.stack.t} allows ${s.smax} members`;
     }
     return { s, u, cfg, W, perSw, up, notes, ports: totalPorts(s) * u, tier, reason, stacks, place };
   }

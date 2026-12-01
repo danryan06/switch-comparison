@@ -8,8 +8,11 @@
     "tech": "Switch Engine stacking",
     "bandwidthGbps": 200,
     "maxMembers": 8,
-    "reservedPorts": { "count": 2, "speedGbps": null },
-    "note": "Up to 8 units over the two QSFP28 ports (50G each when stacking; 100G when used as uplinks). Cannot stack with 4220"
+    "reservedPorts": {
+      "count": 2,
+      "speedGbps": 100
+    },
+    "note": "Up to 8 units over the two QSFP28 ports (50G each when stacking; 100G when used as uplinks). Cannot stack with 4220. Each member reserves both QSFP28 ports when stacked (datasheet: \"4120 models support 200Gb stacking via two built-in QSFP28 ports\"; they \"Operate at 100Gb as uplinks; 50Gb as stacking ports\")"
   },
   "routing": {
     "tier": "l2",

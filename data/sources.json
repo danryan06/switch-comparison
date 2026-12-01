@@ -643,5 +643,30 @@
     "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4100-H-24F Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
     "url": "https://apps.juniper.net/hct/product/EX4100-H-24F/hwspecs",
     "retrieved": "2026-12-01"
+  },
+  "jex3400hct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX3400 Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX3400/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "jex4400hct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4400 Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4400/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "jex4400xhct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4400-24X Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4400-24X/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "jex4000hct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4000 Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4000/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "icx7550cs": {
+    "title": "RUCKUS ICX 7550 Switch Data Sheet (PA-115092.7-EN), CommScope-hosted",
+    "url": "https://webresources.commscope.com/download/assets/RUCKUS+ICX+7550+Switch+Data+Sheet/98801de43bd511f0ba74ea1fa90d937b",
+    "retrieved": "2026-12-01"
   }
 }
