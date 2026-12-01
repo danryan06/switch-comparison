@@ -288,6 +288,41 @@ describe('PoE placement on the real catalog', () => {
   });
 });
 
+describe('stack port reservations verified in step 12 (real catalog)', () => {
+  const real = buildModel(loadData());
+  const s = id => real.SKUS.find(x => x.sku === id);
+  const up = (id, upS, u) => uplinkAvail(real, s(id), req({ upS, stack: true }), u);
+  test('Juniper EX3400, EX4400 and EX4000 reserve their 2 VC ports at the VC port speed', () => {
+    assert.deepEqual(s('EX3400-24P').rp, { count: 2, speedGbps: 40 });
+    assert.equal(up('EX3400-24P', 10, 2).n, 8, '2 x (4x 10G + 2x 40G - 2)');
+    assert.equal(up('EX3400-24P', 10, 2).stkSpeed, 40);
+    assert.deepEqual(s('EX4400-48P').rp, { count: 2, speedGbps: 100 });
+    assert.deepEqual(s('EX4400-24X').rp, { count: 2, speedGbps: 100 });
+    assert.deepEqual(s('EX4000-24P').rp, { count: 2, speedGbps: 10 });
+    assert.equal(up('EX4000-24P', 10, 2).n, 4, '2 x (4 - 2)');
+    assert.deepEqual(s('EX4000-8P').rp, { count: 2, speedGbps: null }, 'the 8P keeps the generic rule (no VC ports listed)');
+  });
+  test('Extreme 4120, 4220 and 5320 reserve two stacking ports', () => {
+    assert.deepEqual(s('4120-24MW-4Y').rp, { count: 2, speedGbps: 100 });
+    assert.equal(up('4120-24MW-4Y', 10, 2).n, 8, '2 x (4x 25G + 2x 100G - 2x 100G)');
+    assert.deepEqual(s('5320-24P-8XE').rp, { count: 2, speedGbps: 10 });
+    assert.equal(up('5320-24P-8XE', 10, 3).n, 18, '3 x (8 - 2)');
+  });
+  test('ICX 7550 reserves its two base QSFP ports at 40G or 100G by model', () => {
+    assert.deepEqual(s('ICX7550-24P').rp, { count: 2, speedGbps: 40 });
+    assert.deepEqual(s('ICX7550-24ZP').rp, { count: 2, speedGbps: 100 });
+    assert.equal(up('ICX7550-24ZP', 40, 2).n, 0);
+  });
+  test('ICX 8100: only -X models stack', () => {
+    assert.equal(s('ICX8100-24P').smax, 1);
+    assert.equal(s('ICX8100-24P-X').smax, 4);
+    const r = sizeOne(real, s('ICX8100-48P'), req({ data: 60, stack: true }));
+    assert.equal(r.tier, 'separate');
+    const x = sizeOne(real, s('ICX8100-48P-X'), req({ data: 60, stack: true }));
+    assert.equal(x.tier, 'fit');
+  });
+});
+
 describe('stack limits: three-tier results', () => {
   const nine = 24 * 8 + 1; // data ports that need 9 of the 24-port switches
   test('stackSplit fills each stack before the next', () => {
@@ -343,11 +378,11 @@ describe('stack limits: three-tier results', () => {
     const big = req({ groups: [{ qty: 200, w: 30, spd: 1 }], data: 300, stack: true });
     const t = sizeAll(real, big);
     for (const r of t.ok) {
-      const max = real.FAM[r.s.fam].stack.max;
+      const max = r.s.smax;
       assert.ok(r.u === 1 || max === null || r.u <= max, `${r.s.sku} x${r.u} fits one stack`);
     }
-    for (const r of t.multi) assert.ok(r.u > real.FAM[r.s.fam].stack.max && real.FAM[r.s.fam].stack.max > 1, r.s.sku);
-    for (const r of t.separate) assert.equal(real.FAM[r.s.fam].stack.max, 1, r.s.sku);
+    for (const r of t.multi) assert.ok(r.u > r.s.smax && r.s.smax > 1, r.s.sku);
+    for (const r of t.separate) assert.equal(r.s.smax, 1, r.s.sku);
     assert.ok(t.multi.length > 0 && t.separate.length > 0);
     const flat = sizeAll(real, { ...big, stack: false });
     assert.equal(flat.multi.length + flat.separate.length, 0);

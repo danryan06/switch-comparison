@@ -147,6 +147,7 @@
           }
         },
         "uplinks": { "type": "string", "description": "Key into data/uplinks.json. Omit on all-fabric switches that have no separate uplink module" },
+        "stackMaxMembers": { "type": ["integer", "null"], "minimum": 1, "description": "Overrides the family stacking.maxMembers for this model, for example 1 on models that cannot stack although others in the family can" },
         "stackReservedPorts": { "$ref": "#/$defs/reservedPorts", "description": "Overrides the family stacking.reservedPorts when this model reserves a different number or speed of stacking ports (for example the 12-port EX4100-H)" },
         "poeBudgets": {
           "type": "array",

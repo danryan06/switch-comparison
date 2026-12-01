@@ -8,8 +8,11 @@
     "tech": "Switch Engine stacking",
     "bandwidthGbps": 40,
     "maxMembers": 8,
-    "reservedPorts": { "count": 2, "speedGbps": null },
-    "note": "Up to 8 units over two of the SFP+ uplink ports (10G each). Cannot stack with 4120"
+    "reservedPorts": {
+      "count": 2,
+      "speedGbps": 10
+    },
+    "note": "Up to 8 units over two of the SFP+ uplink ports (10G each). Cannot stack with 4120. Each member reserves 2 of its 10G SFP+ uplinks when stacked (datasheet: \"4220 models support 40Gb stacking via two built-in SFP+ uplink ports\")"
   },
   "routing": {
     "tier": "l2",
@@ -17,7 +20,7 @@
     "summary": "Layer 2 access with limited static routing (1,000 IPv4 routes in Switch Engine). Select models are dual-persona (Switch Engine or Fabric Engine / VOSS) for Extreme Fabric"
   },
   "routeScale": "1,000 IPv4 / 500 IPv6 routes (Switch Engine)",
-  "macTable": "32,000 (Switch Engine); 16,000\u201332,000 (Fabric Engine)",
+  "macTable": "32,000 (Switch Engine); 16,000–32,000 (Fabric Engine)",
   "macsec": "None listed",
   "buffer": "Not published",
   "power": {

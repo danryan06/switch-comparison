@@ -8,8 +8,11 @@
     "tech": "ICX stacking",
     "bandwidthGbps": null,
     "maxMembers": 4,
-    "reservedPorts": { "count": 2, "speedGbps": null },
-    "note": "Only -X SKUs stack (up to 4x 10G SFP+ as stack ports on 24/48 models; 2x 10G on compact), max 4 members, ring or linear, up to 40 km. Aggregate stack bandwidth is not published. Non-X models are standalone with 1G SFP uplinks"
+    "reservedPorts": {
+      "count": 2,
+      "speedGbps": null
+    },
+    "note": "Only -X SKUs stack (up to 4x 10G SFP+ as stack ports on 24/48 models; 2x 10G on compact), max 4 members, ring or linear, up to 40 km. Aggregate stack bandwidth is not published. Non-X models are standalone with 1G SFP uplinks. Non-X models carry stackMaxMembers 1 (datasheet: \"Stacking 4*\", \"* SFP+, 10Gbps speed available on -X SKUs only\")"
   },
   "routing": {
     "tier": "l2",
@@ -41,6 +44,7 @@
   "models": [
     {
       "sku": "ICX8100-C08PF",
+      "stackMaxMembers": 1,
       "accessPorts": [
         {
           "count": 8,
@@ -85,6 +89,7 @@
     },
     {
       "sku": "ICX8100-C16P",
+      "stackMaxMembers": 1,
       "accessPorts": [
         {
           "count": 16,
@@ -129,6 +134,7 @@
     },
     {
       "sku": "ICX8100-24",
+      "stackMaxMembers": 1,
       "accessPorts": [
         {
           "count": 24,
@@ -161,6 +167,7 @@
     },
     {
       "sku": "ICX8100-48",
+      "stackMaxMembers": 1,
       "accessPorts": [
         {
           "count": 48,
@@ -193,6 +200,7 @@
     },
     {
       "sku": "ICX8100-24P",
+      "stackMaxMembers": 1,
       "accessPorts": [
         {
           "count": 24,
@@ -233,6 +241,7 @@
     },
     {
       "sku": "ICX8100-48P",
+      "stackMaxMembers": 1,
       "accessPorts": [
         {
           "count": 48,
@@ -273,6 +282,7 @@
     },
     {
       "sku": "ICX8100-48PF",
+      "stackMaxMembers": 1,
       "accessPorts": [
         {
           "count": 48,
