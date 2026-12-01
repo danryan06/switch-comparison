@@ -18,6 +18,7 @@ stacked on the previous step's branch. Resume at the first step not marked DONE.
 | 10 Port-aware PoE placement | DONE | review/10-poe-placement | review/9-meter-switching | Approved by Dan: placePoe() places devices per switch within its ports; never above the old bound, identical for one group; regression test passes; cards show per-switch placement |
 | 11 Meter overview and not-stated values | DONE | review/11-meter-overview | review/10-poe-placement | Dan pasted the meter.com overview: S1/S2/S3 switching capacity is stated (reverses step 9); unstated mounting, routing, licensing and stacking claims removed; PSU/fan/redundancy booleans null = not stated |
 | 12 Stack port reservations | DONE | review/12-stack-ports | review/11-meter-overview | EX3400 2x40G, EX4400 2x100G, EX4000 2x10G (8P kept), Extreme 4120 2x100G, 4220/5320 2x10G, ICX7550 2x40G/2x100G, ICX8100 non-X stackMaxMembers 1; EX2300/ICX8200 unchanged |
+| 13 ICX 7550 source and audit | DONE | review/13-icx7550-source | review/12-stack-ports | Re-cited to CommScope-hosted PA-115092.7-EN (reseller copy removed); 24ZP/24F switching fixed, two-PSU PoE budgets corrected (lower figures, flagged where the table is ambiguous), ICX7550-24XZP added, buffer flagged, MAC/route text as stated |
 
 ## Step 0 baseline (main at edb83ab, Node v22.23.5)
 

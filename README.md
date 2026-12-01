@@ -4,7 +4,7 @@ A vendor-neutral site for comparing campus and aggregation Ethernet switches. Ev
 
 Live site: [switchcomparison.com](https://switchcomparison.com/)
 
-Coverage as of the 2026-12-01 data update: **84 families, 468 models** (31 past end of sale) across Cisco Catalyst (9200 through 9500, including 9350), Cisco Nexus 9200 and 9300, Cisco Meraki MS (including MS130R and MS450), HPE Aruba CX (6000 through 8360, plus 4100i), Arista (710P through 722XPM), Extreme Networks (4120 through 5720), Juniper EX (2300 through 5200), RUCKUS ICX (7550 through 8200), Ubiquiti UniFi, Fortinet FortiSwitch (including Rugged), and Meter. The About the data page (footer link) always shows the current counts. That spans copper and fiber access, high-speed fabric ports on aggregation SKUs, and compact, desktop, and rugged form factors.
+Coverage as of the 2026-12-01 data update: **84 families, 469 models** (31 past end of sale) across Cisco Catalyst (9200 through 9500, including 9350), Cisco Nexus 9200 and 9300, Cisco Meraki MS (including MS130R and MS450), HPE Aruba CX (6000 through 8360, plus 4100i), Arista (710P through 722XPM), Extreme Networks (4120 through 5720), Juniper EX (2300 through 5200), RUCKUS ICX (7550 through 8200), Ubiquiti UniFi, Fortinet FortiSwitch (including Rugged), and Meter. The About the data page (footer link) always shows the current counts. That spans copper and fiber access, high-speed fabric ports on aggregation SKUs, and compact, desktop, and rugged form factors.
 
 ## What it does
 
