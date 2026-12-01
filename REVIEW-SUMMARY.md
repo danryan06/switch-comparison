@@ -56,7 +56,9 @@ None of the eight findings were wrong. Nuances:
 
 ## Needs your OK
 
-1. **Step 2, Meter values from the overview.** S1/S2/S3 `switchingGbps` (420/540/420) are exactly 2x the port totals,
+1. **Step 2, Meter values from the overview.** Dan pasted the S1, S2 and S3 spec text from the docs.meter.com pages;
+   it matches what this review stored, value for value, and confirms none of the three pages states a switching
+   capacity. S1/S2/S3 `switchingGbps` (420/540/420) are exactly 2x the port totals,
    so they may be derived. They are flagged, not changed. If the www.meter.com overview does not state them, set them
    to null. The S-series `mounting: ["rack"]` and the `psuFieldReplaceable`/`fansFieldReplaceable`/redundancy booleans
    are also not on the docs pages.
@@ -64,8 +66,8 @@ None of the eight findings were wrong. Nuances:
    pending vendor checks: EX2300, EX3400, EX4000, EX4400 and EX4650; Extreme 4120, 4220 and 5320; RUCKUS ICX 7550,
    7850, 8100 and 8200. Their own stacking notes point to likely values: EX4000 `{2, 10}`, EX4400 `{2, 100}` and
    EX3400 `{2, 40}`.
-3. **Step 6, a judgment call (nothing failed).** Extreme images on `extr-p-001.sitecorecontenthub.cloud` (Extreme's
-   tenant on Sitecore's platform) pass as a vendor CDN. Decide whether that host counts as Extreme's own domain.
+3. **Step 6, resolved.** Extreme images on `extr-p-001.sitecorecontenthub.cloud` (Extreme's tenant on Sitecore's
+   platform): Dan confirmed this counts as Extreme's domain. No change needed.
 4. **Step 7, the multi-group PoE fix.** The proposed placement-based sizing is described in `pr/7-multigroup-poe.md`.
    It is not implemented. Once approved and built, remove `todo` from the regression test.
 
