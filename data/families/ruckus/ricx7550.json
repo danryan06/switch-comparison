@@ -3,10 +3,7 @@
   "vendor": "RUCKUS",
   "family": "ICX 7550",
   "role": "access",
-  "source": "icx7550",
-  "additionalSources": [
-    "icx7550cs"
-  ],
+  "source": "icx7550cs",
   "stacking": {
     "tech": "ICX stacking",
     "bandwidthGbps": 2400,
@@ -22,9 +19,9 @@
     "bgp": true,
     "summary": "Base: static and RIP. Premium license (ICX7550-PREM-LIC): OSPF, BGP, VRRP, PIM, PBR, VRF"
   },
-  "routeScale": "Profile-dependent: up to 97,280 IPv4 / 8,192 IPv6 (profile 1)",
-  "macTable": "16,000 to 114,000 depending on TCAM profile (32,000 default profile 3)",
-  "macsec": "128/256-bit on optional 4x10G MACsec uplink module (ICX 7650/7550 4X10GF)",
+  "routeScale": "IPv4: 97,280 (profile 1), 8,192 (profile 2), 21,504 (profile 3); IPv6: 8,192 (profile 1), 2,048 (profile 2), 17,408 (profile 3)",
+  "macTable": "16,000 (profile 1), 114,000 (profile 2), 32,000 (profile 3)",
+  "macsec": "128/256-bit on the optional 4X10GF uplink module in slot 3, with ICX-MACSEC-LIC",
   "buffer": "8 MB",
   "power": {
     "summary": "Dual hot-swap AC/DC PSUs (RPS21 non-PoE 400W; RPS22 PoE up to 1200W). Reversible airflow",
@@ -43,7 +40,11 @@
   "mounting": [
     "rack"
   ],
-  "note": "MCT not supported on ICX 7550. Optional uplink modules: 1X100GQ, 2X40GQ, 4X10GF (shared with 7650). PoE models support perpetual and fast-boot PoE. Optics: ruckus-optics",
+  "note": "Optional uplink modules: 1X100GQ (24ZP, 24XZP, 48ZP, 24F, 48F only), 2X40GQ, 4X10GF, 4X25GF (24ZP, 24XZP, 48ZP, 24F, 48F only). PoE models support perpetual and fast-boot PoE. Optics: ruckus-optics",
+  "verify": [
+    "buffer"
+  ],
+  "verifyNote": "Packet buffer: the vendor datasheet (PA-115092.7-EN) prints \"Packet Buffer Size · MB\" with the number missing. 8 MB comes from an older reseller-hosted copy of the datasheet and is kept until RUCKUS states it",
   "models": [
     {
       "sku": "ICX7550-24",
@@ -92,11 +93,11 @@
         },
         {
           "config": "2x RPS22 (180-240V)",
-          "watts": 2000
+          "watts": 1900
         },
         {
           "config": "2x RPS22 (100-180V)",
-          "watts": 1666
+          "watts": 1624
         }
       ],
       "switchingGbps": 368,
@@ -120,11 +121,11 @@
         },
         {
           "config": "2x RPS22 (180-240V)",
-          "watts": 2000
+          "watts": 1900
         },
         {
           "config": "2x RPS22 (100-180V)",
-          "watts": 1666
+          "watts": 1624
         }
       ],
       "switchingGbps": 416,
@@ -157,16 +158,54 @@
         },
         {
           "config": "2x RPS22 (180-240V)",
-          "watts": 2000
+          "watts": 1900,
+          "verify": true
         },
         {
           "config": "2x RPS22 (100-180V)",
-          "watts": 1666
+          "watts": 1630,
+          "verify": true
         }
       ],
-      "switchingGbps": 700,
-      "forwardingMpps": 521,
-      "note": "Perpetual and fast-boot PoE; 2x40/100G QSFP28; optional 1X100GQ module"
+      "switchingGbps": 900,
+      "forwardingMpps": 669,
+      "note": "Perpetual and fast-boot PoE; 2x40/100G QSFP28; optional 1X100GQ module",
+      "verifyNote": "Two-supply PoE budgets: the spec table prints 1630 W (100-180V) and 1908 W (180-240V) in a cell spanning the 24ZP and 24XZP columns, while the model list and the RPS22 section say up to 1900W. Stored the lower 1900 W per CONTRIBUTING; 1630 W is read from the spanning cell"
+    },
+    {
+      "sku": "ICX7550-24XZP",
+      "stackReservedPorts": {
+        "count": 2,
+        "speedGbps": 100
+      },
+      "accessPorts": [
+        {
+          "count": 24,
+          "speedGbps": 10,
+          "poeWatts": 90
+        }
+      ],
+      "uplinks": "c2",
+      "poeBudgets": [
+        {
+          "config": "1x RPS22 (180-240V)",
+          "watts": 1000
+        },
+        {
+          "config": "2x RPS22 (180-240V)",
+          "watts": 1900,
+          "verify": true
+        },
+        {
+          "config": "2x RPS22 (100-180V)",
+          "watts": 1630,
+          "verify": true
+        }
+      ],
+      "switchingGbps": 1080,
+      "forwardingMpps": 803,
+      "note": "24x 100M/1/2.5/5/10G 802.3bt (90W). Perpetual and fast-boot PoE; 2x 40/100G QSFP28; optional 1X100GQ module",
+      "verifyNote": "Two-supply PoE budgets: the spec table prints 1630 W (100-180V) and 1908 W (180-240V) in a cell spanning the 24ZP and 24XZP columns, while the model list and the RPS22 section say up to 1900W. Stored the lower 1900 W per CONTRIBUTING; 1630 W is read from the spanning cell"
     },
     {
       "sku": "ICX7550-48ZP",
@@ -194,16 +233,19 @@
         },
         {
           "config": "2x RPS22 (180-240V)",
-          "watts": 2000
+          "watts": 1858,
+          "verify": true
         },
         {
           "config": "2x RPS22 (100-180V)",
-          "watts": 1666
+          "watts": 1526,
+          "verify": true
         }
       ],
       "switchingGbps": 1020,
       "forwardingMpps": 759,
-      "note": "Datasheet lists 802.3bt on all 48 ports (up to 90W); PoE budget still PSU-limited. Optional 1X100GQ module"
+      "note": "Spec table lists 802.3bt (90W) on all 48 ports; the model list says \"24-PoE port 802.3bt\". PoE budget is PSU-limited. Optional 1X100GQ module",
+      "verifyNote": "Two-supply PoE budgets read from the 48ZP column of the spec table: 1526 W (100-180V) and 1858 W (180-240V). The model list and the RPS22 section say up to 1900W; stored the lower table figure per CONTRIBUTING"
     },
     {
       "sku": "ICX7550-24F",
@@ -221,8 +263,8 @@
       ],
       "uplinks": "c2",
       "poeBudgets": [],
-      "switchingGbps": 880,
-      "forwardingMpps": 655,
+      "switchingGbps": 1080,
+      "forwardingMpps": 803,
       "note": "24x 1/10G SFP+; optional 1X100GQ module"
     },
     {

@@ -60,6 +60,31 @@ describe('Meter data matches the docs.meter.com spec pages', () => {
   });
 });
 
+describe('RUCKUS ICX 7550 matches the vendor-hosted datasheet (PA-115092.7-EN)', () => {
+  const d = loadData();
+  const f = d.families.find(x => x.id === 'ricx7550');
+  const m = sku => f.models.find(x => x.sku === sku);
+  test('cites the CommScope-hosted datasheet, not a reseller copy', () => {
+    assert.equal(f.source, 'icx7550cs');
+    assert.match(d.sources.icx7550cs.url, /^https:\/\/webresources\.commscope\.com\//);
+    assert.equal(d.sources.icx7550, undefined);
+  });
+  test('switching and forwarding capacity from the spec table', () => {
+    assert.deepEqual([m('ICX7550-24ZP').switchingGbps, m('ICX7550-24ZP').forwardingMpps], [900, 669]);
+    assert.deepEqual([m('ICX7550-24F').switchingGbps, m('ICX7550-24F').forwardingMpps], [1080, 803]);
+    assert.deepEqual([m('ICX7550-24XZP').switchingGbps, m('ICX7550-24XZP').forwardingMpps], [1080, 803]);
+  });
+  test('two-supply PoE budgets use the lower stated figure', () => {
+    const w = sku => m(sku).poeBudgets.map(b => b.watts);
+    assert.deepEqual(w('ICX7550-48P'), [1000, 1900, 1624]);
+    assert.deepEqual(w('ICX7550-24ZP'), [1000, 1900, 1630]);
+    assert.deepEqual(w('ICX7550-48ZP'), [1000, 1858, 1526]);
+  });
+  test('the 24XZP is in the dataset', () => {
+    assert.deepEqual(m('ICX7550-24XZP').accessPorts, [{ count: 24, speedGbps: 10, poeWatts: 90 }]);
+  });
+});
+
 describe('validate: catches broken data', () => {
   const firstModel = d => d.families[0].models[0];
   test('duplicate SKU', () => {

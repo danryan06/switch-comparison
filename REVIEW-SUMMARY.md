@@ -20,13 +20,14 @@ main is untouched (still edb83ab).
 | 9 | review/9-meter-switching | review/8-wrap-up | a671a03 | Superseded by step 11. Approved by Dan at the time. S1/S2/S3 `switchingGbps` set to null: none of the docs.meter.com pages states it, and the old values were the port totals x 2. |
 | 10 | review/10-poe-placement | review/9-meter-switching | db6883b | Approved by Dan. Port-aware PoE placement (`placePoe()`): the busiest-switch load is now computed by placing the devices, never above the old bound, identical for a single group. The step 7 regression test now passes (no longer todo). Result cards show the per-switch placement, and the PoE note is shortened. |
 | 11 | review/11-meter-overview | review/10-poe-placement | b353def | Decided with Dan. His paste of the meter.com overview states S1/S2/S3 switching capacity (420/540/420), so step 9 is reversed and they are cited to the overview. Unstated rack mounting, routing, licensing and stacking claims removed or reworded. PSU, fan and redundancy booleans are null ("Not stated"); the schema allows it. |
-| 12 | review/12-stack-ports | review/11-meter-overview | (this commit) | Decided with Dan. Verified stack port reservations: EX3400 2x 40G, EX4400 2x 100G, EX4000 2x 10G (Juniper HCT; the 8P keeps the old rule); Extreme 4120 2x 100G, 4220 and 5320 2x 10G (Extreme datasheets); ICX 7550 2x 40G or 2x 100G by model (CommScope-hosted datasheet). New per-model `stackMaxMembers`, set to 1 on the six non-X ICX 8100 models. EX2300 and ICX 8200 unchanged (no fixed count stated). |
+| 12 | review/12-stack-ports | review/11-meter-overview | 8e2d7d5 | Decided with Dan. Verified stack port reservations: EX3400 2x 40G, EX4400 2x 100G, EX4000 2x 10G (Juniper HCT; the 8P keeps the old rule); Extreme 4120 2x 100G, 4220 and 5320 2x 10G (Extreme datasheets); ICX 7550 2x 40G or 2x 100G by model (CommScope-hosted datasheet). New per-model `stackMaxMembers`, set to 1 on the six non-X ICX 8100 models. EX2300 and ICX 8200 unchanged (no fixed count stated). |
+| 13 | review/13-icx7550-source | review/12-stack-ports | (this commit) | Approved by Dan. ICX 7550 re-cited from a reseller copy (purdi.com) to the CommScope-hosted datasheet PA-115092.7-EN and re-audited: 24ZP and 24F switching and forwarding corrected, two-supply PoE budgets corrected to the lower stated figures (flagged where the table layout is ambiguous), new model ICX7550-24XZP, buffer flagged (number missing in the vendor datasheet), MAC and route scale as stated. 469 models. |
 
 ## Test results compared with the step 0 baseline
 
 | | Baseline (main) | After step 8 |
 |---|---|---|
-| `npm test` | 40 tests, 40 pass, 0 fail | 79 tests, 79 pass, 0 fail, 0 todo (step 8: 65 pass and 1 todo; the todo passes after step 10) |
+| `npm test` | 40 tests, 40 pass, 0 fail | 83 tests, 83 pass, 0 fail, 0 todo (step 8: 65 pass and 1 todo; the todo passes after step 10) |
 | `npm run validate` | 0 errors, 45 warnings | 0 errors, 46 warnings |
 | `npm run build` | passes | passes |
 
@@ -34,7 +35,7 @@ The one new warning is `12-Port SFP (m12): switchingGbps not published (null)`, 
 nor the meter.com overview states a switching capacity, and the old 240 was derived (step 2). The other 45 are the same as the baseline: 35 PoE budgets
 over port capacity and 10 switchingGbps nulls. No new warning types.
 
-Test count by step: 40, 42 (step 1), 45 (2), 51 (3), 56 (4), 63 (5), 64 (6), 66 (7), 66 (8), 67 (9), 73 (10), 75 (11), 79 (12).
+Test count by step: 40, 42 (step 1), 45 (2), 51 (3), 56 (4), 63 (5), 64 (6), 66 (7), 66 (8), 67 (9), 73 (10), 75 (11), 79 (12), 83 (13). Models: 468 until step 13, then 469.
 
 ## Findings that were wrong or partly wrong
 
@@ -66,16 +67,14 @@ None of the eight findings were wrong. Nuances:
 3. **Step 6, resolved.** Extreme images on `extr-p-001.sitecorecontenthub.cloud` (Extreme's tenant on Sitecore's
    platform): Dan confirmed this counts as Extreme's domain. No change needed.
 4. **Step 7, the multi-group PoE fix.** Resolved: approved by Dan and built in step 10.
-5. **New in step 12: ICX 7550 primary source.** The family's main datasheet link is a reseller copy on purdi.com. Moving
-   it to the CommScope-hosted copy (revision PA-115092.7, already cited for stacking) needs a re-audit of every ICX 7550
-   value against that revision.
+5. **New in step 12: ICX 7550 primary source.** Resolved in step 13 (approved by Dan).
 
 ## Manual follow-up for Dan
 
 - **Branch protection on main** is a GitHub repository setting, not something a branch can change. Set it under
   Settings, Branches (or Rules): require a pull request before merging, and require status checks to pass, selecting
   the `build` job from `.github/workflows/pages.yml`, which runs `npm run validate` and `npm test` on every PR.
-- Merge the review branches in order (0 to 12). Each is stacked on the previous one, so open each PR against the branch
+- Merge the review branches in order (0 to 13). Each is stacked on the previous one, so open each PR against the branch
   before it, or merge them into main one at a time.
 - The environment allowlist now also includes docs.meter.com and www.meter.com. Remove them in the environment settings
   if you would rather not keep them.
