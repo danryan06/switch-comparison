@@ -19,6 +19,29 @@ describe('validate: the real data', () => {
   });
 });
 
+describe('Meter data matches the docs.meter.com spec pages', () => {
+  const d = loadData();
+  const fam = id => d.families.find(f => f.id === id);
+  const model = (id, sku) => fam(id).models.find(m => m.sku === sku);
+  test('S2 and S3 buffers are 3 megabits; S1 stays 3 MB', () => {
+    assert.equal(fam('ms').buffer, '3 MB');
+    assert.equal(model('ms', 'S2').buffer, '3 Mb');
+    assert.equal(fam('ms3').buffer, '3 Mb');
+  });
+  test('S2 is not modeled as PoE', () => {
+    const s2 = model('ms', 'S2');
+    assert.ok(s2.accessPorts.every(p => p.poeWatts === 0));
+    assert.deepEqual(s2.poeBudgets, []);
+  });
+  test('every Meter source is a docs.meter.com spec page or a meter.com page', () => {
+    for (const f of d.families.filter(x => x.vendor === 'Meter'))
+      for (const k of [f.source, ...(f.additionalSources || []), ...f.models.map(m => m.source).filter(Boolean)]) {
+        assert.match(d.sources[k].url, /^https:\/\/(docs|www)\.meter\.com\//, k);
+        assert.doesNotMatch(d.sources[k].title, /customer-provided/i, k);
+      }
+  });
+});
+
 describe('validate: catches broken data', () => {
   const firstModel = d => d.families[0].models[0];
   test('duplicate SKU', () => {

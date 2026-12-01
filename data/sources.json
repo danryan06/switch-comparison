@@ -585,24 +585,24 @@
     "retrieved": "2026-09-23"
   },
   "meter-s1": {
-    "title": "Meter S1 24-Port PoE++ mGig Switch specifications (customer-provided excerpt; cross-checked with meter.com/hardware/switches)",
-    "url": "https://www.meter.com/hardware/switches",
-    "retrieved": "2026-09-23"
+    "title": "Meter S1: 24-Port PoE++ mGig Switch, Specifications",
+    "url": "https://docs.meter.com/hardware/switches/s1",
+    "retrieved": "2026-12-01"
   },
   "meter-s2": {
-    "title": "Meter S2 48-Port mGig Switch specifications (customer-provided excerpt; cross-checked with meter.com/hardware/switches)",
-    "url": "https://www.meter.com/hardware/switches",
-    "retrieved": "2026-09-23"
+    "title": "Meter S2: 48-Port mGig Switch, Specifications",
+    "url": "https://docs.meter.com/hardware/switches/s2",
+    "retrieved": "2026-12-01"
   },
   "meter-s3": {
-    "title": "Meter S3 Core Switch specifications (6x SFP28 + 6x SFP+; customer-provided excerpt; cross-checked with meter.com/hardware/switches)",
-    "url": "https://www.meter.com/hardware/switches",
-    "retrieved": "2026-09-23"
+    "title": "Meter S3: 12-Port Core Switch, Specifications",
+    "url": "https://docs.meter.com/hardware/switches/s3",
+    "retrieved": "2026-12-01"
   },
   "meter-12sfp": {
-    "title": "Meter 12-Port SFP/SFP+ Switch specifications (customer-provided excerpt)",
-    "url": "https://www.meter.com/hardware/switches",
-    "retrieved": "2026-09-23"
+    "title": "Meter 12-Port SFP/SFP+ Switch, Specifications",
+    "url": "https://docs.meter.com/hardware/switches/ms12",
+    "retrieved": "2026-12-01"
   },
   "jex2300": {
     "title": "Juniper Networks EX2300 Ethernet Switch Datasheet",

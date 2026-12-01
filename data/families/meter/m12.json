@@ -17,15 +17,15 @@
     "summary": "Layer 2 fiber access/aggregation edge with VLANs (up to 4K)"
   },
   "routeScale": "None (Layer 2)",
-  "macTable": "32,000",
+  "macTable": "32K",
   "macsec": "Not listed",
   "buffer": "16 Mbit",
   "power": {
-    "summary": "Single fixed internal AC PSU 12V/5A (60W total)",
+    "summary": "AC input 100-240 VAC, 50/60Hz. Internal universal power supply 12V/5A (Total = 60W)",
     "psuFieldReplaceable": false,
     "redundancy": {
       "supported": false,
-      "detail": "Fixed internal PSU; no redundant option listed"
+      "detail": "Internal power supply; no redundant option listed"
     }
   },
   "fansFieldReplaceable": false,
@@ -34,14 +34,10 @@
     "min": 0,
     "max": 50
   },
-  "mounting": [
-    "rack",
-    "desktop"
-  ],
   "verify": [
     "buffer"
   ],
-  "verifyNote": "Packet buffer published as 16M bits. Half-width chassis (210 mm); confirm rack-mount kit availability",
+  "verifyNote": "Packet buffer published as 16M bits (megabits). Mounting is not stated on the spec page (half-width chassis, 210 mm); confirm rack-mount kit availability",
   "models": [
     {
       "sku": "12-Port SFP",
@@ -54,10 +50,10 @@
         }
       ],
       "poeBudgets": [],
-      "switchingGbps": 240,
+      "switchingGbps": null,
       "forwardingMpps": null,
       "formFactor": "Compact",
-      "note": "12x 1/10G SFP/SFP+. Half-width chassis (210 x 230 x 42.5 mm). No copper access ports"
+      "note": "12x 1/10G SFP/SFP+. Half-width chassis (210 x 230 x 42.5 mm). No copper access ports. Switching capacity not stated on the spec page"
     }
   ]
 }

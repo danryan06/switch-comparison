@@ -3,9 +3,9 @@
   "vendor": "Meter",
   "family": "S3 Core",
   "role": "aggregation",
-  "source": "meter-switches",
+  "source": "meter-s3",
   "additionalSources": [
-    "meter-s3",
+    "meter-switches",
     "meter-s-series"
   ],
   "stacking": {
@@ -21,15 +21,15 @@
     "summary": "Marketed as a core switch. Published hardware specs are Layer 2 (VLANs up to 4096). Dynamic routing is not listed on the switch; Meter gateways/firewalls handle routed services"
   },
   "routeScale": "None published (Layer 2 on the switch)",
-  "macTable": "32,000",
+  "macTable": "32K",
   "macsec": "Not listed",
-  "buffer": "3 MB",
+  "buffer": "3 Mb",
   "power": {
-    "summary": "Single fixed internal AC PSU (100-240V; ~1.7A at 115V)",
+    "summary": "AC input 100-240V, 50-60Hz (1.7A maximum at 115V/60Hz, 0.8A maximum at 230V/50Hz). Field-replaceable or redundant supplies not stated",
     "psuFieldReplaceable": false,
     "redundancy": {
       "supported": false,
-      "detail": "Fixed internal PSU; no redundant option listed"
+      "detail": "No redundant supply listed"
     }
   },
   "fansFieldReplaceable": false,
@@ -43,9 +43,10 @@
   ],
   "verify": [
     "routing",
-    "buffer"
+    "buffer",
+    "switchingGbps"
   ],
-  "verifyNote": "Confirm whether any Layer 3 features run on the S3 itself versus only on Meter gateways. Buffer listed as 3M bits on the sheet; treated as 3 MB to match S1",
+  "verifyNote": "Confirm whether any Layer 3 features run on the S3 itself versus only on Meter gateways. Packet buffer is stated as \"3M bits\" (stored as 3 Mb), but the S1 page states \"3MB\" for the same generation; one of the units may be a typo. Switching capacity is not on the docs.meter.com spec page; it is carried from the meter.com switches overview",
   "models": [
     {
       "sku": "S3",
@@ -67,7 +68,7 @@
       "poeBudgets": [],
       "switchingGbps": 420,
       "forwardingMpps": null,
-      "note": "Core switch with 6x 1/10/25G SFP28 and 6x 1/10G SFP+ (not a uniform 12x SFP+ layout). 1x console + 1x 1G RJ-45 OOB. Silent under normal operating conditions. MTBF 1M hours. 1U full width"
+      "note": "Core switch with 6x 1/10/25G SFP28 and 6x 1/10G SFP+ (not a uniform 12x SFP+ layout). 1x console + 1x 1G RJ-45 OOB. Silent under normal operating conditions. MTBF 1M hours. 440 x 340 x 44 mm"
     }
   ]
 }

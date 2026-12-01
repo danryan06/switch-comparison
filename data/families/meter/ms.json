@@ -3,10 +3,10 @@
   "vendor": "Meter",
   "family": "S-Series",
   "role": "access",
-  "source": "meter-switches",
+  "source": "meter-s1",
   "additionalSources": [
-    "meter-s1",
     "meter-s2",
+    "meter-switches",
     "meter-s-series"
   ],
   "stacking": {
@@ -22,15 +22,15 @@
     "summary": "Layer 2 access with VLANs (up to 4096). Inter-VLAN routing and firewall policy live on Meter gateways/firewalls, not on these switches"
   },
   "routeScale": "None (Layer 2)",
-  "macTable": "32,000",
+  "macTable": "32K",
   "macsec": "Not listed",
   "buffer": "3 MB",
   "power": {
-    "summary": "Single fixed internal AC PSU (100-240V)",
+    "summary": "AC input 100-240V, 50-60Hz. S1: 950W supply (10A maximum at 115V/60Hz). S2: 1.7A maximum at 115V/60Hz. Field-replaceable or redundant supplies not stated",
     "psuFieldReplaceable": false,
     "redundancy": {
       "supported": false,
-      "detail": "Fixed internal PSU; no redundant option listed"
+      "detail": "No redundant supply listed"
     }
   },
   "fansFieldReplaceable": false,
@@ -43,9 +43,10 @@
     "rack"
   ],
   "verify": [
-    "buffer"
+    "buffer",
+    "switchingGbps"
   ],
-  "verifyNote": "S1 lists packet buffer as 3 MB; S2 lists 3M bits on the same generation sheet (treated as 3 MB). Confirm against a formal Meter datasheet if one is published",
+  "verifyNote": "Packet buffer differs between the two spec pages: S1 states \"3MB\" (stored as 3 MB) while S2 states \"3M bits\" (stored on the model as 3 Mb, one eighth of S1). The pages share every other headline value, so one of the two units may be a typo; confirm with Meter. Switching capacity is not on the docs.meter.com spec pages; it is carried from the meter.com switches overview",
   "models": [
     {
       "sku": "S1",
@@ -66,7 +67,7 @@
       ],
       "switchingGbps": 420,
       "forwardingMpps": null,
-      "note": "24x 10/100/1000/2500BASE-T with IEEE 802.3bt Type 3 Class 6 (60W) PoE++. 6x 1/10/25G SFP28. 1x 1G RJ-45 OOB. ~18 dBA normal operation. MTBF 305k hours"
+      "note": "24x 10/100/1000/2500BASE-T with IEEE 802.3bt Type 3 Class 6 (60W) PoE++, 720 W power budget. 6x 1/10/25G SFP28. 1x 1G RJ-45 OOB. 18dBA normal operation. MTBF 305k hours"
     },
     {
       "sku": "S2",
@@ -82,7 +83,8 @@
       "poeBudgets": [],
       "switchingGbps": 540,
       "forwardingMpps": null,
-      "note": "48x 10/100/1000/2500BASE-T (non-PoE). 6x 1/10/25G SFP28. 1x console + 1x 1G RJ-45 OOB. ~18 dBA normal operation. MTBF 688k hours"
+      "buffer": "3 Mb",
+      "note": "48x 10/100/1000/2500BASE-T. No PoE listed on the spec page. 6x 1/10/25G SFP28. 1x console + 1x 1G RJ-45 OOB. 18dBA normal operation. MTBF 688k hours"
     }
   ]
 }
