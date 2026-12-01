@@ -13,7 +13,7 @@
     "tech": "Meraki physical stacking",
     "bandwidthGbps": 80,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Two dedicated rear QSFP stacking ports. Stacks only with other MS250 models. Stacking cables sold separately"
   },
   "routing": {

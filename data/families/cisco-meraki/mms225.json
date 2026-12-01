@@ -7,7 +7,7 @@
     "tech": "Meraki physical stacking",
     "bandwidthGbps": 80,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Two dedicated rear QSFP stacking ports. MS210 and MS225 can stack together"
   },
   "routing": {

@@ -13,7 +13,7 @@
     "tech": "Meraki physical stacking",
     "bandwidthGbps": 160,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Two dedicated rear 40G stacking ports. Stacks only with other MS350 models, including the MS350-24X. One 0.5 m stacking cable included"
   },
   "routing": {

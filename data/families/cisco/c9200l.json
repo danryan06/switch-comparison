@@ -7,7 +7,7 @@
     "tech": "StackWise-80",
     "bandwidthGbps": 80,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Stack kit ordered separately"
   },
   "routing": {

@@ -7,7 +7,7 @@
     "tech": "None",
     "bandwidthGbps": null,
     "maxMembers": 1,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "No stacking. Switches are managed individually or from Central"
   },
   "routing": {

@@ -16,12 +16,12 @@
     "source": { "type": "string", "minLength": 1, "description": "Key into data/sources.json" },
     "stacking": {
       "type": "object",
-      "required": ["tech", "bandwidthGbps", "maxMembers", "frontPanel", "note"],
+      "required": ["tech", "bandwidthGbps", "maxMembers", "reservedPorts", "note"],
       "properties": {
         "tech": { "type": "string" },
         "bandwidthGbps": { "type": ["number", "null"] },
         "maxMembers": { "type": ["integer", "null"], "minimum": 1, "description": "1 when not stackable; null when there is no hardware stack but switches are managed as a fabric (for example FortiLink)" },
-        "frontPanel": { "type": "boolean", "description": "true when stacking consumes front uplink ports (for example Aruba VSF)" },
+        "reservedPorts": { "$ref": "#/$defs/reservedPorts", "description": "Uplink ports each member gives up to the stack. null when the stack runs over dedicated ports that are not counted as uplinks (for example Cisco StackWise). A model can override it with stackReservedPorts" },
         "note": { "type": "string" }
       }
     },
@@ -78,6 +78,15 @@
         "announcementUrl": { "type": "string", "pattern": "^https://\\S+$", "description": "The vendor's own end-of-life notice" },
         "replacement": { "type": "array", "items": { "type": "string" }, "description": "SKUs or family ids the vendor names as the successor. Only when the vendor names one" },
         "note": { "type": "string" }
+      }
+    },
+    "reservedPorts": {
+      "type": ["object", "null"],
+      "description": "Front-panel ports a stack member reserves for stacking, taken out of its uplinks when the sizer stacks switches. null when stacking does not use uplink ports",
+      "required": ["count", "speedGbps"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1, "description": "Ports reserved per member (for example 4 Virtual Chassis ports on an EX4100)" },
+        "speedGbps": { "type": ["number", "null"], "exclusiveMinimum": 0, "description": "Speed of the reserved ports; they are removed from the uplink ports of this speed. null when the stack takes the uplinks themselves at whatever speed is requested (Aruba VSF: 2 per member)" }
       }
     },
     "tempRange": {
@@ -138,6 +147,7 @@
           }
         },
         "uplinks": { "type": "string", "description": "Key into data/uplinks.json. Omit on all-fabric switches that have no separate uplink module" },
+        "stackReservedPorts": { "$ref": "#/$defs/reservedPorts", "description": "Overrides the family stacking.reservedPorts when this model reserves a different number or speed of stacking ports (for example the 12-port EX4100-H)" },
         "poeBudgets": {
           "type": "array",
           "description": "Available PoE for each power supply configuration the datasheet lists, smallest first",

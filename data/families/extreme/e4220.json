@@ -8,7 +8,7 @@
     "tech": "Switch Engine stacking",
     "bandwidthGbps": 40,
     "maxMembers": 8,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Up to 8 units over two of the SFP+ uplink ports (10G each). Cannot stack with 4120"
   },
   "routing": {

@@ -8,7 +8,7 @@
     "tech": "Meraki physical stacking",
     "bandwidthGbps": 400,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Two dedicated 100G QSFP28 stacking ports (up to 400G), separate from the data ports. Also supports virtual stacking in the dashboard"
   },
   "routing": {

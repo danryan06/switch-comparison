@@ -8,7 +8,7 @@
     "tech": "ICX stacking",
     "bandwidthGbps": null,
     "maxMembers": 4,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Only -X SKUs stack (up to 4x 10G SFP+ as stack ports on 24/48 models; 2x 10G on compact), max 4 members, ring or linear, up to 40 km. Aggregate stack bandwidth is not published. Non-X models are standalone with 1G SFP uplinks"
   },
   "routing": {

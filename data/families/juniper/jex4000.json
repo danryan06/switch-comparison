@@ -7,7 +7,7 @@
     "tech": "Virtual Chassis",
     "bandwidthGbps": null,
     "maxMembers": 6,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Stacks over 2x 10G SFP+ front ports that default to Virtual Chassis and can be reconfigured as network ports. Mixes with any EX4000 model"
   },
   "routing": {

@@ -7,7 +7,7 @@
     "tech": "StackWise-320",
     "bandwidthGbps": 320,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "C9300L-STACK-KIT2. No StackPower"
   },
   "routing": {

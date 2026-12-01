@@ -15,7 +15,7 @@
     "tech": "None",
     "bandwidthGbps": null,
     "maxMembers": 1,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "No hardware stacking. Nexus switches are deployed as independent systems; multichassis redundancy is vPC"
   },
   "routing": {

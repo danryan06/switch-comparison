@@ -15,7 +15,7 @@
     "tech": "None",
     "bandwidthGbps": null,
     "maxMembers": 1,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "No hardware stacking on the datasheet. Arista SWAG (Switch Aggregation Group) can combine switches into one logical system over standard Ethernet links, but per-platform support is not published publicly"
   },
   "verify": [

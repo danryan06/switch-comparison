@@ -8,7 +8,7 @@
     "tech": "Virtual Chassis",
     "bandwidthGbps": 160,
     "maxMembers": 10,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Stacks over the two 40G QSFP+ ports by default (160 Gbps interconnect) or over the 1/10G SFP+ uplinks (80 Gbps). QSFP+ ports can be reconfigured as network uplinks"
   },
   "routing": {

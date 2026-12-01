@@ -623,5 +623,30 @@
     "title": "HPE Networking EX5200 Switch Series QuickSpecs (a50014660enw, V1, Sep 2026)",
     "url": "https://www.hpe.com/us/en/collaterals/collateral.a50014660enw.html",
     "retrieved": "2026-10-07"
+  },
+  "jex4100hct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4100 Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4100/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "jex4100fhct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4100-F Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4100-F/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "jex4100h12hct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4100-H-12MP Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4100-H-12MP/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "jex4100h24hct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4100-H-24MP Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4100-H-24MP/hwspecs",
+    "retrieved": "2026-12-01"
+  },
+  "jex4100h24fhct": {
+    "title": "Juniper Pathfinder Hardware Compatibility Tool: EX4100-H-24F Hardware Specifications (High Availability: Virtual Chassis Port Count and Type)",
+    "url": "https://apps.juniper.net/hct/product/EX4100-H-24F/hwspecs",
+    "retrieved": "2026-12-01"
   }
 }

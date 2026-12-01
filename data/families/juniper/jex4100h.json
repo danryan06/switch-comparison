@@ -5,14 +5,17 @@
   "source": "jex4100h",
   "additionalSources": [
     "jex4100hhw",
-    "jex4100"
+    "jex4100",
+    "jex4100h12hct",
+    "jex4100h24hct",
+    "jex4100h24fhct"
   ],
   "stacking": {
     "tech": "Virtual Chassis",
     "bandwidthGbps": 40,
     "maxMembers": 10,
-    "frontPanel": true,
-    "note": "Stacks over the front SFP+ VC ports (2 on the 12MP, 4 on the 24-port models), which can be reconfigured as uplinks. Joining a VC with EX4100 or EX4100-F needs HiGig mode on the EX4100-H, where its uplink ports stop working"
+    "reservedPorts": { "count": 4, "speedGbps": 10 },
+    "note": "Stacks over the front SFP+ VC ports (2 on the 12MP, 4 on the 24-port models), which can be reconfigured as uplinks. Joining a VC with EX4100 or EX4100-F needs HiGig mode on the EX4100-H, where its uplink ports stop working. Each member reserves its SFP+ VC ports when stacked: 2 on the 12MP, 4 on the 24MP and 24F (Juniper HCT)"
   },
   "routing": {
     "tier": "full",
@@ -63,6 +66,7 @@
         }
       ],
       "uplinks": "jex4100h12",
+      "stackReservedPorts": { "count": 2, "speedGbps": 10 },
       "poeBudgets": [
         {
           "config": "1x JPSU-H-340W-E-AC",
@@ -99,6 +103,7 @@
         }
       ],
       "uplinks": "jex4100h12",
+      "stackReservedPorts": { "count": 2, "speedGbps": 10 },
       "poeBudgets": [
         {
           "config": "1x JPSU-H-340W-E-DC",

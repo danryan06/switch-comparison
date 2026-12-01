@@ -13,7 +13,7 @@
     "tech": "None",
     "bandwidthGbps": null,
     "maxMembers": 1,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "No hardware stacking. Cloud-managed individually via the Meter dashboard / Meter Network Operating System"
   },
   "routing": {

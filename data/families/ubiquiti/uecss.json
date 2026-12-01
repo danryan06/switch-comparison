@@ -7,7 +7,7 @@
     "tech": "UniFi Stacking",
     "bandwidthGbps": null,
     "maxMembers": 4,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Ring over the dedicated 2x 100G QSFP28 stacking ports. Up to 4 switches today (Ubiquiti says this will increase); all members must have the same port count; requires UniFi Network 10.6 or later"
   },
   "routing": {

@@ -7,7 +7,7 @@
     "tech": "Switch Engine stacking",
     "bandwidthGbps": 80,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Up to 8 units over two dedicated SFP-DD stacking ports (80G per unit). Stacking runs in Switch Engine mode only"
   },
   "routing": {

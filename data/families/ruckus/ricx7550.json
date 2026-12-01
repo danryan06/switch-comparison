@@ -8,7 +8,7 @@
     "tech": "ICX stacking",
     "bandwidthGbps": 2400,
     "maxMembers": 12,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Up to 12 members over fixed QSFP+/QSFP28 ports (40G on copper gigabit models, 100G on multigig/fiber), up to 10 km. Aggregate stack bandwidth 960 Gbps (40G models) or 2.4 Tbps (100G models)"
   },
   "routing": {

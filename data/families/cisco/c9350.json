@@ -7,7 +7,7 @@
     "tech": "StackWise-1.6T",
     "bandwidthGbps": 1600,
     "maxMembers": 8,
-    "frontPanel": false,
+    "reservedPorts": null,
     "note": "Dedicated rear stack ports. Stacks only with other C9350 models at the same license level; not compatible with Catalyst 9300 stack or StackPower cables. StackPower+ pools power across up to 4 switches"
   },
   "routing": {

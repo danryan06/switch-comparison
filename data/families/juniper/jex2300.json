@@ -11,7 +11,7 @@
     "tech": "Virtual Chassis",
     "bandwidthGbps": 80,
     "maxMembers": 4,
-    "frontPanel": true,
+    "reservedPorts": { "count": 2, "speedGbps": null },
     "note": "Stacks over front-panel 1/10G SFP+ uplinks using standard 10G optics. Optional EX2300-VC license required. Mixes with other EX2300 models including multigigabit SKUs"
   },
   "routing": {

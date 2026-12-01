@@ -1,13 +1,13 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildModel, usableW, portsFeasible, uplinkAvail, sizeOne, sizeAll } from '../src/sizer.js';
+import { buildModel, usableW, portsFeasible, uplinkAvail, stackReserved, sizeOne, sizeAll } from '../src/sizer.js';
 import { loadData } from '../scripts/lib.mjs';
 
 /* A small, hand-built catalog so each rule can be pinned down exactly. */
 function fixture() {
   const fam = (id, extra, models) => ({
     id, vendor: extra.vendor || 'Acme', family: id.toUpperCase(), role: extra.role,
-    stacking: { tech: 'AcmeStack', maxMembers: 8, frontPanel: !!extra.fp, ...(extra.stacking || {}) },
+    stacking: { tech: 'AcmeStack', maxMembers: 8, reservedPorts: extra.rp ?? null, ...(extra.stacking || {}) },
     routing: { tier: extra.tier || 'full', bgp: extra.bgp ?? true },
     power: { redundancy: { supported: true, detail: 'x' } },
     lifecycle: extra.lifecycle, models
@@ -35,7 +35,7 @@ function fixture() {
       fam('l2', { tier: 'l2', bgp: false }, [
         { sku: 'L2-24P', accessPorts: [{ count: 24, speedGbps: 1, poeWatts: 30 }], uplinks: 'up4x10', poeBudgets: [{ config: '370W', watts: 370 }], switchingGbps: 56 }
       ]),
-      fam('vsf', { fp: true, vendor: 'Vsfco' }, [
+      fam('vsf', { rp: { count: 2, speedGbps: null }, vendor: 'Vsfco', stacking: { tech: 'VSF' } }, [
         { sku: 'V-24P', accessPorts: [{ count: 24, speedGbps: 1, poeWatts: 30 }], uplinks: 'up4x10', poeBudgets: [{ config: '740W', watts: 740 }], switchingGbps: 128 }
       ]),
       fam('agg', { role: 'aggregation' }, [
@@ -94,11 +94,52 @@ describe('uplinkAvail', () => {
     assert.equal(uplinkAvail(model, sku('A-MG'), req({ upS: 25 }), 1).per, 2);
     assert.equal(uplinkAvail(model, sku('A-24P'), req({ upS: 25 }), 1).per, 0);
   });
-  test('front-panel stacking uses two uplinks per member', () => {
+  test('Aruba-style VSF (reservedPorts 2, speed null) keeps taking two uplinks per member', () => {
     const r = uplinkAvail(model, sku('V-24P'), req({ upS: 10, stack: true }), 3);
-    assert.equal(r.vsf, 6);
+    assert.equal(r.stk, 6);
     assert.equal(r.n, 12 - 6);
     assert.equal(uplinkAvail(model, sku('V-24P'), req({ upS: 10, stack: false }), 3).n, 12);
+    assert.equal(uplinkAvail(model, sku('V-24P'), req({ upS: 10, stack: true }), 1).n, 4, 'a single switch reserves nothing');
+  });
+  test('dedicated stack ports (reservedPorts null) cost no uplinks', () => {
+    assert.equal(uplinkAvail(model, sku('A-24P'), req({ upS: 10, stack: true }), 3).n, 12);
+  });
+});
+
+describe('Juniper Virtual Chassis port accounting (real catalog)', () => {
+  const real = buildModel(loadData());
+  const s = id => real.SKUS.find(x => x.sku === id);
+  const up = (id, upS, u, stack = true) => uplinkAvail(real, s(id), req({ upS, stack }), u);
+  test('EX4100 reserves its 4x 25G SFP28 VC ports per member', () => {
+    // 4x 10G SFP+ uplinks + 4x 25G SFP28 VC ports per switch.
+    assert.deepEqual(s('EX4100-24P').rp, { count: 4, speedGbps: 25 });
+    const r = up('EX4100-24P', 10, 3);
+    assert.equal(r.per, 8);
+    assert.equal(r.stk, 12);
+    assert.equal(r.n, 12, '3 members x (8 - 4)');
+    assert.equal(up('EX4100-24P', 25, 3).n, 0, 'the only 25G ports are the VC ports');
+    assert.equal(up('EX4100-24P', 10, 3, false).n, 24, 'unstacked keeps every port');
+  });
+  test('EX4100-F reserves its 4x 10G SFP+ VC ports per member, 12-port models included', () => {
+    assert.equal(up('EX4100-F-24P', 10, 2).n, 8, '2 members x (8 - 4)');
+    assert.equal(up('EX4100-F-24P', 10, 2).stk, 8);
+    assert.equal(up('EX4100-F-12P', 10, 2).n, 4, '2 members x (2 RJ45 + 4 SFP+ - 4)');
+  });
+  test('EX4100-H: the 12-port model reserves 2 VC ports, the 24-port models reserve 4', () => {
+    assert.deepEqual(s('EX4100-H-12MP').rp, { count: 2, speedGbps: 10 });
+    assert.deepEqual(s('EX4100-H-24MP').rp, { count: 4, speedGbps: 10 });
+    assert.equal(up('EX4100-H-12MP', 10, 2).n, 4, '2 members x (4 - 2)');
+    assert.equal(up('EX4100-H-12MP', 10, 2).stk, 4);
+    assert.equal(up('EX4100-H-24MP', 10, 2).n, 8, '2 members x (8 - 4)');
+    assert.equal(up('EX4100-H-24MP', 10, 2).stk, 8);
+    assert.equal(up('EX4100-H-24F', 10, 2).n, 8);
+  });
+  test('reserved ports slower than the requested uplink speed cost nothing', () => {
+    const o = { p: [[4, 10], [2, 100]] };
+    assert.equal(stackReserved({ count: 4, speedGbps: 10 }, o, 25), 0);
+    assert.equal(stackReserved({ count: 4, speedGbps: 10 }, o, 10), 4);
+    assert.equal(stackReserved({ count: 2, speedGbps: null }, o, 25), 2);
+    assert.equal(stackReserved(null, o, 10), 0);
   });
 });
 
@@ -144,7 +185,7 @@ describe('sizeOne', () => {
   test('notes flag VSF uplink use and modular uplinks', () => {
     const v = sizeOne(model, sku('V-24P'), req({ data: 40, upN: 2, stack: true }));
     assert.equal(v.u, 2);
-    assert.ok(v.notes.some(n => /VSF stacking uses 4 uplink ports/.test(n.t)));
+    assert.ok(v.notes.some(n => n.t === 'VSF stacking uses 4 uplink ports, leaving 4'), JSON.stringify(v.notes));
     const m = sizeOne(model, sku('A-MG'), req({ upN: 2, upS: 25 }));
     assert.ok(m.notes.some(n => /Uplink module required: NM-2Y/.test(n.t)));
   });
