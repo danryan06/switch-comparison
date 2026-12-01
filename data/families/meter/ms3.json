@@ -43,10 +43,9 @@
   ],
   "verify": [
     "routing",
-    "buffer",
-    "switchingGbps"
+    "buffer"
   ],
-  "verifyNote": "Confirm whether any Layer 3 features run on the S3 itself versus only on Meter gateways. Packet buffer is stated as \"3M bits\" (stored as 3 Mb), but the S1 page states \"3MB\" for the same generation; one of the units may be a typo. Switching capacity is not on the docs.meter.com spec page; it is carried from the meter.com switches overview",
+  "verifyNote": "Confirm whether any Layer 3 features run on the S3 itself versus only on Meter gateways. Packet buffer is stated as \"3M bits\" (stored as 3 Mb), but the S1 page states \"3MB\" for the same generation; one of the units may be a typo. Switching capacity is not stated on the docs.meter.com spec page, so it is stored as null",
   "models": [
     {
       "sku": "S3",
@@ -66,7 +65,7 @@
         }
       ],
       "poeBudgets": [],
-      "switchingGbps": 420,
+      "switchingGbps": null,
       "forwardingMpps": null,
       "note": "Core switch with 6x 1/10/25G SFP28 and 6x 1/10G SFP+ (not a uniform 12x SFP+ layout). 1x console + 1x 1G RJ-45 OOB. Silent under normal operating conditions. MTBF 1M hours. 440 x 340 x 44 mm"
     }

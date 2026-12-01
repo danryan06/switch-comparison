@@ -28,6 +28,10 @@ describe('Meter data matches the docs.meter.com spec pages', () => {
     assert.equal(model('ms', 'S2').buffer, '3 Mb');
     assert.equal(fam('ms3').buffer, '3 Mb');
   });
+  test('switching capacity is not stated on any Meter spec page, so it is null', () => {
+    for (const [id, sku] of [['ms', 'S1'], ['ms', 'S2'], ['ms3', 'S3'], ['m12', '12-Port SFP']])
+      assert.equal(model(id, sku).switchingGbps, null, sku);
+  });
   test('S2 is not modeled as PoE', () => {
     const s2 = model('ms', 'S2');
     assert.ok(s2.accessPorts.every(p => p.poeWatts === 0));
