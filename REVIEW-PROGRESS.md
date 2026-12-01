@@ -14,6 +14,8 @@ stacked on the previous step's branch. Resume at the first step not marked DONE.
 | 6 Vendor image domains | DONE | review/6-image-domains | review/5-stack-tiers | Image source on another vendor's domain is now an error; no existing image fails, none changed |
 | 7 Multi-group PoE | DONE (fix proposed, needs your OK) | review/7-multigroup-poe | review/6-image-domains | Regression test (todo, expected failure) for 2 groups x 1 x 60 W on 90 W switches; UI note on conservative PoE; greedy placement fix proposed in PR, not implemented |
 | 8 Wrap-up | DONE | review/8-wrap-up | review/7-multigroup-poe | REVIEW-SUMMARY.md: branches, results vs baseline, unverifiable items, needs-your-OK list, branch protection note |
+| 9 Meter switching capacity | DONE | review/9-meter-switching | review/8-wrap-up | Approved by Dan: S1/S2/S3 switchingGbps set to null (not stated on docs.meter.com; old values were port totals x 2) |
+| 10 Port-aware PoE placement | TODO | | | Approved by Dan: implement the step 7 proposal |
 
 ## Step 0 baseline (main at edb83ab, Node v22.23.5)
 
