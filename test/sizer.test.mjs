@@ -311,7 +311,9 @@ describe('stack port reservations verified in step 12 (real catalog)', () => {
   test('ICX 7550 reserves its two base QSFP ports at 40G or 100G by model', () => {
     assert.deepEqual(s('ICX7550-24P').rp, { count: 2, speedGbps: 40 });
     assert.deepEqual(s('ICX7550-24ZP').rp, { count: 2, speedGbps: 100 });
-    assert.equal(up('ICX7550-24ZP', 40, 2).n, 0);
+    const r = up('ICX7550-24ZP', 40, 2);
+    assert.equal(r.n, 4, 'stacking takes both fixed QSFP28 ports; only the 2X40GQ module leaves uplinks');
+    assert.match(r.opt.n, /^ICX7650-2X40GQ/);
   });
   test('ICX 8100: only -X models stack', () => {
     assert.equal(s('ICX8100-24P').smax, 1);
@@ -320,6 +322,35 @@ describe('stack port reservations verified in step 12 (real catalog)', () => {
     assert.equal(r.tier, 'separate');
     const x = sizeOne(real, s('ICX8100-48P-X'), req({ data: 60, stack: true }));
     assert.equal(x.tier, 'fit');
+  });
+});
+
+describe('modular uplinks: built-in ports first, modules when needed', () => {
+  const real = buildModel(loadData());
+  const s = id => real.SKUS.find(x => x.sku === id);
+  const size = (sku, upN, upS) => sizeOne(real, s(sku), req({ data: 10, upN, upS, stack: false }));
+  const moduleNote = r => r.notes.find(n => /^Uplink module required/.test(n.t));
+  test('EX4400: two 100G uplinks need no module; three need the 100G module', () => {
+    const two = size('EX4400-24P', 2, 100);
+    assert.equal(two.u, 1);
+    assert.ok(two.up.opt.base);
+    assert.equal(moduleNote(two), undefined, 'no "module required" note when the built-in ports suffice');
+    const three = size('EX4400-24P', 3, 100);
+    assert.equal(three.u, 1);
+    assert.match(moduleNote(three).t, /1x 100G QSFP28 extension module/);
+  });
+  test('ICX 7550 uplink modules', () => {
+    assert.equal(size('ICX7550-48ZP', 3, 100).u, 1, '48ZP takes the 1X100GQ module');
+    assert.match(moduleNote(size('ICX7550-48ZP', 3, 100)).t, /ICX7650-1X100GQ/);
+    assert.equal(size('ICX7550-24ZP', 3, 100).u, 2, '24ZP has no 1X100GQ option, so one switch gives only 2x 100G');
+    assert.equal(size('ICX7550-24ZP', 4, 25).u, 1);
+    assert.match(moduleNote(size('ICX7550-24P', 4, 10)).t, /ICX7650-4X10GF/);
+    assert.equal(moduleNote(size('ICX7550-24P', 2, 40)), undefined);
+    assert.equal(size('ICX7550-24P', 4, 25).u, 1, '4x 40G (2X40GQ module + fixed QSFP+) meets 25G');
+    assert.equal(size('ICX7550-24P', 6, 25).u, 2, 'gigabit models top out at 4 uplinks of 25G or faster (no 4X25GF)');
+  });
+  test('without an uplink request, the option with the most uplinks is shown', () => {
+    assert.match(size('EX4400-24P', 0, 10).up.opt.n, /extension module/);
   });
 });
 

@@ -66,6 +66,8 @@ A few decisions matter more than the rest, because they are where vendors descri
 
 **Ports are grouped by capability.** Access ports (`accessPorts`) are groups of identical ports at or below 25G, each with a speed and a per-port PoE maximum. That handles mixed models like the C9300-48UXM (12x 10G plus 36x 2.5G) and partial-PoE models like the FS-148F-POE. Ports at 40G and above sit in `fabricPorts` (for example C9500-32C with 32x 100G). Integrated high-speed ports use `fabricPorts` with no `uplinks` key; optional network modules use `uplinks` instead (for example C9500-16X). The closet sizer only counts `accessPorts`.
 
+**Uplink sets list every way a model can be equipped.** Each entry in `data/uplinks.json` has one option per configuration. On a modular set (`"modular": true`), an option marked `"base": true` is the switch's built-in uplinks with no module; the sizer uses it whenever it already covers the requested uplinks, and only names a module ("Uplink module required") when one is actually needed. For example, an EX4400 asked for two 100G uplinks uses its two built-in 100G ports, and an ICX 7550-48ZP asked for three takes the 1X100GQ module.
+
 **Copper and fiber ports are kept apart.** Each access port group has a `media` of `rj45` (the default) or `sfp`. Powered devices and data ports can only land on copper; fiber demand can only land on SFP access ports. Fabric ports use `sfp`, `qsfp` (default), or `qsfp-dd` and never carry PoE.
 
 **Form factor matters for small sites.** Models are `1RU` (the default), `1.2RU`, `2RU`, `Compact`, or `Desktop`, with a `fanless` flag. Switches that can run on PoE from upstream (Catalyst 9200CX-12T and -8PT, FS-108F) describe it in `poweredBy`.
