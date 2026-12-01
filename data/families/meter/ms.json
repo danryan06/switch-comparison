@@ -6,20 +6,19 @@
   "source": "meter-s1",
   "additionalSources": [
     "meter-s2",
-    "meter-switches",
-    "meter-s-series"
+    "meter-switches"
   ],
   "stacking": {
     "tech": "None",
     "bandwidthGbps": null,
     "maxMembers": 1,
     "reservedPorts": null,
-    "note": "No hardware stacking. Cloud-managed individually via the Meter dashboard / Meter Network Operating System"
+    "note": "No stacking listed on the spec pages. Managed through the Meter Network Operating System (meter.com switches overview)"
   },
   "routing": {
     "tier": "l2",
     "bgp": false,
-    "summary": "Layer 2 access with VLANs (up to 4096). Inter-VLAN routing and firewall policy live on Meter gateways/firewalls, not on these switches"
+    "summary": "Layer 2 access with VLANs (up to 4096). No routing features are listed on the spec pages"
   },
   "routeScale": "None (Layer 2)",
   "macTable": "32K",
@@ -27,25 +26,22 @@
   "buffer": "3 MB",
   "power": {
     "summary": "AC input 100-240V, 50-60Hz. S1: 950W supply (10A maximum at 115V/60Hz). S2: 1.7A maximum at 115V/60Hz. Field-replaceable or redundant supplies not stated",
-    "psuFieldReplaceable": false,
+    "psuFieldReplaceable": null,
     "redundancy": {
-      "supported": false,
+      "supported": null,
       "detail": "No redundant supply listed"
     }
   },
-  "fansFieldReplaceable": false,
-  "licensing": "Included with Meter Network as a Service. Hardware is provisioned and managed as part of the Meter subscription rather than sold as standalone switches with a separate license SKU",
+  "fansFieldReplaceable": null,
+  "licensing": "Not stated on the Meter spec pages or the meter.com switches overview",
   "operatingTempC": {
     "min": 0,
     "max": 45
   },
-  "mounting": [
-    "rack"
-  ],
   "verify": [
     "buffer"
   ],
-  "verifyNote": "Packet buffer differs between the two spec pages: S1 states \"3MB\" (stored as 3 MB) while S2 states \"3M bits\" (stored on the model as 3 Mb, one eighth of S1). The pages share every other headline value, so one of the two units may be a typo; confirm with Meter. Switching capacity is not stated on the docs.meter.com spec pages, so it is stored as null",
+  "verifyNote": "Packet buffer differs between the two spec pages: S1 states \"3MB\" (stored as 3 MB) while S2 states \"3M bits\" (stored on the model as 3 Mb, one eighth of S1). The pages share every other headline value, so one of the two units may be a typo; confirm with Meter. Switching capacity is not on the spec pages; it comes from the meter.com switches overview",
   "models": [
     {
       "sku": "S1",
@@ -64,7 +60,7 @@
           "watts": 720
         }
       ],
-      "switchingGbps": null,
+      "switchingGbps": 420,
       "forwardingMpps": null,
       "note": "24x 10/100/1000/2500BASE-T with IEEE 802.3bt Type 3 Class 6 (60W) PoE++, 720 W power budget. 6x 1/10/25G SFP28. 1x 1G RJ-45 OOB. 18dBA normal operation. MTBF 305k hours"
     },
@@ -80,7 +76,7 @@
       ],
       "uplinks": "y6",
       "poeBudgets": [],
-      "switchingGbps": null,
+      "switchingGbps": 540,
       "forwardingMpps": null,
       "buffer": "3 Mb",
       "note": "48x 10/100/1000/2500BASE-T. No PoE listed on the spec page. 6x 1/10/25G SFP28. 1x console + 1x 1G RJ-45 OOB. 18dBA normal operation. MTBF 688k hours"

@@ -50,9 +50,9 @@
     "power": {
       "type": "object",
       "required": ["summary", "psuFieldReplaceable", "redundancy"],
-      "properties": { "summary": { "type": "string" }, "psuFieldReplaceable": { "type": "boolean" }, "redundancy": { "$ref": "#/$defs/redundancy" } }
+      "properties": { "summary": { "type": "string" }, "psuFieldReplaceable": { "type": ["boolean", "null"], "description": "null when the vendor does not state it" }, "redundancy": { "$ref": "#/$defs/redundancy" } }
     },
-    "fansFieldReplaceable": { "type": "boolean" },
+    "fansFieldReplaceable": { "type": ["boolean", "null"], "description": "null when the vendor does not state it" },
     "licensing": { "type": "string", "minLength": 1 },
     "note": { "type": "string", "description": "Family-wide remark that does not fit another field (for example accessory, PSU, and fan SKUs, or licensing caveats). Not shown in the UI today" },
     "additionalSources": { "type": "array", "items": { "type": "string" }, "description": "Further keys into data/sources.json, for vendor documents that supply values the primary source does not" },
@@ -106,7 +106,7 @@
       "required": ["supported", "detail"],
       "description": "Whether a second power supply (or built-in redundant input) is available, and how it is provided",
       "properties": {
-        "supported": { "type": "boolean" },
+        "supported": { "type": ["boolean", "null"], "description": "null when the vendor does not state whether a redundant supply is available" },
         "detail": { "type": "string", "minLength": 1, "description": "How redundancy is delivered: built in, included, or sold separately; internal or external" }
       }
     },

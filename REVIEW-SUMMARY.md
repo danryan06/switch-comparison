@@ -17,22 +17,23 @@ main is untouched (still edb83ab).
 | 6 | review/6-image-domains | review/5-stack-tiers | 2ee6773 | An image sourced from another vendor's domain is now an error, not a warning, as CONTRIBUTING requires. No existing image fails, and none was changed or deleted. |
 | 7 | review/7-multigroup-poe | review/6-image-domains | c8cbb62 | Regression test (node:test `todo`, an expected failure): two groups of one 60 W device on 90 W switches. A UI note now explains the conservative PoE assumption. A greedy placement fix is proposed in the PR description but not implemented. |
 | 8 | review/8-wrap-up | review/7-multigroup-poe | 87653e7, 7bafb30 | This summary, then Dan's decisions on the Extreme image host and the Meter spec text. |
-| 9 | review/9-meter-switching | review/8-wrap-up | a671a03 | Approved by Dan. S1/S2/S3 `switchingGbps` set to null: none of the docs.meter.com pages states it, and the old values were the port totals x 2. |
-| 10 | review/10-poe-placement | review/9-meter-switching | (this commit) | Approved by Dan. Port-aware PoE placement (`placePoe()`): the busiest-switch load is now computed by placing the devices, never above the old bound, identical for a single group. The step 7 regression test now passes (no longer todo). Result cards show the per-switch placement, and the PoE note is shortened. |
+| 9 | review/9-meter-switching | review/8-wrap-up | a671a03 | Superseded by step 11. Approved by Dan at the time. S1/S2/S3 `switchingGbps` set to null: none of the docs.meter.com pages states it, and the old values were the port totals x 2. |
+| 10 | review/10-poe-placement | review/9-meter-switching | db6883b | Approved by Dan. Port-aware PoE placement (`placePoe()`): the busiest-switch load is now computed by placing the devices, never above the old bound, identical for a single group. The step 7 regression test now passes (no longer todo). Result cards show the per-switch placement, and the PoE note is shortened. |
+| 11 | review/11-meter-overview | review/10-poe-placement | (this commit) | Decided with Dan. His paste of the meter.com overview states S1/S2/S3 switching capacity (420/540/420), so step 9 is reversed and they are cited to the overview. Unstated rack mounting, routing, licensing and stacking claims removed or reworded. PSU, fan and redundancy booleans are null ("Not stated"); the schema allows it. |
 
 ## Test results compared with the step 0 baseline
 
 | | Baseline (main) | After step 8 |
 |---|---|---|
-| `npm test` | 40 tests, 40 pass, 0 fail | 73 tests, 73 pass, 0 fail, 0 todo (step 8: 65 pass and 1 todo; the todo now passes after step 10) |
-| `npm run validate` | 0 errors, 45 warnings | 0 errors, 49 warnings |
+| `npm test` | 40 tests, 40 pass, 0 fail | 75 tests, 75 pass, 0 fail, 0 todo (step 8: 65 pass and 1 todo; the todo passes after step 10) |
+| `npm run validate` | 0 errors, 45 warnings | 0 errors, 46 warnings |
 | `npm run build` | passes | passes |
 
-The 4 new warnings are `switchingGbps not published (null)` on the four Meter models (12-Port SFP from step 2; S1, S2
-and S3 from step 9), which is expected: no Meter spec page states a switching capacity, and the old values were derived. The other 45 are the same as the baseline: 35 PoE budgets
+The one new warning is `12-Port SFP (m12): switchingGbps not published (null)`, which is expected: neither its spec page
+nor the meter.com overview states a switching capacity, and the old 240 was derived (step 2). The other 45 are the same as the baseline: 35 PoE budgets
 over port capacity and 10 switchingGbps nulls. No new warning types.
 
-Test count by step: 40, 42 (step 1), 45 (2), 51 (3), 56 (4), 63 (5), 64 (6), 66 (7), 66 (8), 67 (9), 73 (10).
+Test count by step: 40, 42 (step 1), 45 (2), 51 (3), 56 (4), 63 (5), 64 (6), 66 (7), 66 (8), 67 (9), 73 (10), 75 (11).
 
 ## Findings that were wrong or partly wrong
 
@@ -58,10 +59,7 @@ None of the eight findings were wrong. Nuances:
 
 ## Needs your OK
 
-1. **Step 2, Meter values from the overview.** Dan pasted the S1, S2 and S3 spec text from the docs.meter.com pages;
-   it matches what this review stored, value for value. Switching capacity is resolved (null, step 9). Still open:
-   the S-series `mounting: ["rack"]`, the routing, licensing and stacking text from the www.meter.com overview, and
-   the `psuFieldReplaceable`/`fansFieldReplaceable`/redundancy booleans, none of which are on the docs pages.
+1. **Step 2, Meter values from the overview.** Resolved in step 11 with Dan's paste of the overview page.
 2. **Step 4, other front-panel families.** These keep the old 2-per-member rule as `{ count: 2, speedGbps: null }`
    pending vendor checks: EX2300, EX3400, EX4000, EX4400 and EX4650; Extreme 4120, 4220 and 5320; RUCKUS ICX 7550,
    7850, 8100 and 8200. Their own stacking notes point to likely values: EX4000 `{2, 10}`, EX4400 `{2, 100}` and
@@ -75,7 +73,7 @@ None of the eight findings were wrong. Nuances:
 - **Branch protection on main** is a GitHub repository setting, not something a branch can change. Set it under
   Settings, Branches (or Rules): require a pull request before merging, and require status checks to pass, selecting
   the `build` job from `.github/workflows/pages.yml`, which runs `npm run validate` and `npm test` on every PR.
-- Merge the review branches in order (0 to 10). Each is stacked on the previous one, so open each PR against the branch
+- Merge the review branches in order (0 to 11). Each is stacked on the previous one, so open each PR against the branch
   before it, or merge them into main one at a time.
 - The environment allowlist now also includes docs.meter.com and www.meter.com. Remove them in the environment settings
   if you would rather not keep them.

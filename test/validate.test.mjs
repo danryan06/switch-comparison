@@ -28,9 +28,23 @@ describe('Meter data matches the docs.meter.com spec pages', () => {
     assert.equal(model('ms', 'S2').buffer, '3 Mb');
     assert.equal(fam('ms3').buffer, '3 Mb');
   });
-  test('switching capacity is not stated on any Meter spec page, so it is null', () => {
-    for (const [id, sku] of [['ms', 'S1'], ['ms', 'S2'], ['ms3', 'S3'], ['m12', '12-Port SFP']])
-      assert.equal(model(id, sku).switchingGbps, null, sku);
+  test('switching capacity comes from the meter.com overview; the 12-port has none stated', () => {
+    assert.equal(model('ms', 'S1').switchingGbps, 420);
+    assert.equal(model('ms', 'S2').switchingGbps, 540);
+    assert.equal(model('ms3', 'S3').switchingGbps, 420);
+    assert.equal(model('m12', '12-Port SFP').switchingGbps, null);
+    assert.ok(fam('ms').additionalSources.includes('meter-switches'));
+    assert.ok(fam('ms3').additionalSources.includes('meter-switches'));
+  });
+  test('values Meter does not state are null or say so, not guessed', () => {
+    for (const id of ['ms', 'ms3', 'm12']) {
+      const f = fam(id);
+      assert.equal(f.power.psuFieldReplaceable, null, id);
+      assert.equal(f.fansFieldReplaceable, null, id);
+      assert.equal(f.power.redundancy.supported, null, id);
+      assert.equal(f.mounting, undefined, id);
+      assert.match(f.licensing, /^Not stated/, id);
+    }
   });
   test('S2 is not modeled as PoE', () => {
     const s2 = model('ms', 'S2');
@@ -98,6 +112,14 @@ describe('validate: catches broken data', () => {
     const d = fresh();
     d.families[0].stacking.maxMembers = null;
     assert.deepEqual(errorsOf(d), []);
+  });
+  test('the not-stated booleans accept true, false or null, nothing else', () => {
+    const d = fresh();
+    d.families[0].fansFieldReplaceable = null;
+    d.families[0].power.redundancy.supported = null;
+    assert.deepEqual(errorsOf(d), []);
+    d.families[0].fansFieldReplaceable = 'no';
+    assert.ok(has(errorsOf(d), /schema: \/fansFieldReplaceable must be boolean or null/));
   });
   test('the schema is used even when the caller does not pass it', () => {
     const d = loadData();

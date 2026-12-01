@@ -5,20 +5,19 @@
   "role": "aggregation",
   "source": "meter-s3",
   "additionalSources": [
-    "meter-switches",
-    "meter-s-series"
+    "meter-switches"
   ],
   "stacking": {
     "tech": "None",
     "bandwidthGbps": null,
     "maxMembers": 1,
     "reservedPorts": null,
-    "note": "No hardware stacking. Cloud-managed via the Meter dashboard / Meter Network Operating System. Typical designs pair S3 as a small site core with S1/S2 access"
+    "note": "No stacking listed on the spec page. Managed through the Meter Network Operating System (meter.com switches overview)"
   },
   "routing": {
     "tier": "l2",
     "bgp": false,
-    "summary": "Marketed as a core switch. Published hardware specs are Layer 2 (VLANs up to 4096). Dynamic routing is not listed on the switch; Meter gateways/firewalls handle routed services"
+    "summary": "Layer 2 (VLANs up to 4096). No routing features are listed on the spec page"
   },
   "routeScale": "None published (Layer 2 on the switch)",
   "macTable": "32K",
@@ -26,26 +25,23 @@
   "buffer": "3 Mb",
   "power": {
     "summary": "AC input 100-240V, 50-60Hz (1.7A maximum at 115V/60Hz, 0.8A maximum at 230V/50Hz). Field-replaceable or redundant supplies not stated",
-    "psuFieldReplaceable": false,
+    "psuFieldReplaceable": null,
     "redundancy": {
-      "supported": false,
+      "supported": null,
       "detail": "No redundant supply listed"
     }
   },
-  "fansFieldReplaceable": false,
-  "licensing": "Included with Meter Network as a Service. Hardware is provisioned and managed as part of the Meter subscription rather than sold as standalone switches with a separate license SKU",
+  "fansFieldReplaceable": null,
+  "licensing": "Not stated on the Meter spec pages or the meter.com switches overview",
   "operatingTempC": {
     "min": 0,
     "max": 45
   },
-  "mounting": [
-    "rack"
-  ],
   "verify": [
     "routing",
     "buffer"
   ],
-  "verifyNote": "Confirm whether any Layer 3 features run on the S3 itself versus only on Meter gateways. Packet buffer is stated as \"3M bits\" (stored as 3 Mb), but the S1 page states \"3MB\" for the same generation; one of the units may be a typo. Switching capacity is not stated on the docs.meter.com spec page, so it is stored as null",
+  "verifyNote": "Confirm whether any Layer 3 features run on the S3 itself; the overview calls the S-Series core-capable but the spec page lists only Layer 2 standards. Packet buffer is stated as \"3M bits\" (stored as 3 Mb), but the S1 page states \"3MB\" for the same generation; one of the units may be a typo. Switching capacity is not on the spec page; it comes from the meter.com switches overview",
   "models": [
     {
       "sku": "S3",
@@ -65,7 +61,7 @@
         }
       ],
       "poeBudgets": [],
-      "switchingGbps": null,
+      "switchingGbps": 420,
       "forwardingMpps": null,
       "note": "Core switch with 6x 1/10/25G SFP28 and 6x 1/10G SFP+ (not a uniform 12x SFP+ layout). 1x console + 1x 1G RJ-45 OOB. Silent under normal operating conditions. MTBF 1M hours. 440 x 340 x 44 mm"
     }
