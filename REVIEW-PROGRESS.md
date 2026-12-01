@@ -11,7 +11,7 @@ stacked on the previous step's branch. Resume at the first step not marked DONE.
 | 3 Enforce the JSON Schema | DONE | review/3-enforce-schema | review/2-meter-sources | Zero-dependency checkSchema() enforces data/schema.json (types incl. integer, required, enum, constraints); duplicated hand checks removed; no data fixes needed |
 | 4 Juniper Virtual Chassis port accounting | DONE (other front-panel families kept at 2/member, needs your OK) | review/4-juniper-vc-ports | review/3-enforce-schema | frontPanel replaced by reservedPorts {count, speedGbps}; EX4100 4x25G, EX4100-F 4x10G, EX4100-H 4x10G (12MP 2x10G) per Juniper HCT; sizer subtracts at actual speed |
 | 5 Stack limits, three-tier results | DONE | review/5-stack-tiers | review/4-juniper-vc-ports | With stacking on: main = one stack within maxMembers; collapsed 'Needs more than one stack' (with topology) and 'Can't stack: separate switches' groups; unchecked unchanged |
-| 6 Vendor image domains | TODO | | | |
+| 6 Vendor image domains | DONE | review/6-image-domains | review/5-stack-tiers | Image source on another vendor's domain is now an error; no existing image fails, none changed |
 | 7 Multi-group PoE | TODO | | | |
 | 8 Wrap-up | TODO | | | |
 

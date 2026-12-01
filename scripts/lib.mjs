@@ -339,7 +339,8 @@ export function validateAccessoryImages(data, file = path.join(ROOT, 'data', 'ac
       if (!u.startsWith('https://')) errors.push(`${where}: source_page_url must be https`);
       else if (!isHttpsUrl(u)) errors.push(`${where}: source_page_url ${URL_RULE}`);
       if (!hostAllowed(h, allowed)) errors.push(`${where}: source_page_url host "${h}" is not a vendor domain from data/sources.json or an opticsMatrixUrl`);
-      else if (c && !hostAllowed(h, vendorHosts.get(e.vendor) || new Set())) warnings.push(`${where}: source_page_url host "${h}" is not one this vendor's catalog or families cite`);
+      /* CONTRIBUTING: vendor sources only, on that vendor's own domain. Another vendor's domain is an error. */
+      else if (c && !hostAllowed(h, vendorHosts.get(e.vendor) || new Set())) errors.push(`${where}: source_page_url host "${h}" is not one of ${e.vendor}'s own domains (from its catalog's source and opticsMatrixUrl, and its families' sources)`);
     }
     counts.images++;
   });
