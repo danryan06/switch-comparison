@@ -1,0 +1,28 @@
+# Review progress
+
+Checkpoint file for the switch-comparison review fixes. Each step lives on its own branch,
+stacked on the previous step's branch. Resume at the first step not marked DONE.
+
+| Step | Status | Branch | Base | Summary |
+|---|---|---|---|---|
+| 0 Baseline | DONE | review/0-baseline | main (edb83ab) | Recorded npm test, validate and build results on main |
+| 1 HPE Aruba optics matrix URL | TODO | | | |
+| 2 Meter sources | TODO | | | |
+| 3 Enforce the JSON Schema | TODO | | | |
+| 4 Juniper Virtual Chassis port accounting | TODO | | | |
+| 5 Stack limits, three-tier results | TODO | | | |
+| 6 Vendor image domains | TODO | | | |
+| 7 Multi-group PoE | TODO | | | |
+| 8 Wrap-up | TODO | | | |
+
+## Step 0 baseline (main at edb83ab, Node v22.23.5)
+
+- `npm test`: 40 tests in 11 suites, 40 pass, 0 fail, 0 skipped, 0 todo.
+- `npm run validate`: 84 families, 468 models, 10 accessory catalogs (288 parts), 0 errors, 45 warnings.
+  - 35 warnings: a PoE budget exceeds port capacity (ports x per-port max). Expected per CONTRIBUTING.
+  - 10 warnings: switchingGbps not published (null).
+  - No other warning types: no unreferenced sources, no undeclared properties, no image domain warnings.
+  - Accessory images: 151 SKUs with an image (82 files), 132 missing.
+- `npm run build`: passes, "Built dist/index.html with 84 families, 468 models, 10 accessory catalogs (45 warnings)."
+
+Any later failure or new warning type is new, not pre-existing.
