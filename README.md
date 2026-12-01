@@ -37,6 +37,7 @@ scripts/
   validate.mjs               checks the data (runs in CI on every PR)
   build.mjs                  validates, then writes dist/index.html and dist/data/
 test/                        node:test suites for the sizer, the validator, and the build
+docs/review-2026-12.md       record of the December 2026 data and sizer review (PRs #26 to #39)
 .github/workflows/pages.yml  validate on PRs, build and deploy to GitHub Pages on main
 .github/dependabot.yml       keeps the workflow's GitHub Actions current
 ```
@@ -65,6 +66,8 @@ A few decisions matter more than the rest, because they are where vendors descri
 **PoE budget belongs to a power supply configuration, not a model.** A Catalyst 9300-48UXM delivers anywhere from 490W to 2,880W depending on which supplies are installed. Each model lists every configuration its datasheet gives, and the sizer picks the smallest one that covers the load.
 
 **Ports are grouped by capability.** Access ports (`accessPorts`) are groups of identical ports at or below 25G, each with a speed and a per-port PoE maximum. That handles mixed models like the C9300-48UXM (12x 10G plus 36x 2.5G) and partial-PoE models like the FS-148F-POE. Ports at 40G and above sit in `fabricPorts` (for example C9500-32C with 32x 100G). Integrated high-speed ports use `fabricPorts` with no `uplinks` key; optional network modules use `uplinks` instead (for example C9500-16X). The closet sizer only counts `accessPorts`.
+
+**Uplink sets list every way a model can be equipped.** Each entry in `data/uplinks.json` has one option per configuration. On a modular set (`"modular": true`), an option marked `"base": true` is the switch's built-in uplinks with no module; the sizer uses it whenever it already covers the requested uplinks, and only names a module ("Uplink module required") when one is actually needed. For example, an EX4400 asked for two 100G uplinks uses its two built-in 100G ports, and an ICX 7550-48ZP asked for three takes the 1X100GQ module.
 
 **Copper and fiber ports are kept apart.** Each access port group has a `media` of `rj45` (the default) or `sfp`. Powered devices and data ports can only land on copper; fiber demand can only land on SFP access ports. Fabric ports use `sfp`, `qsfp` (default), or `qsfp-dd` and never carry PoE.
 

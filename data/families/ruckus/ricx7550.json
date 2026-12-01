@@ -40,7 +40,7 @@
   "mounting": [
     "rack"
   ],
-  "note": "Optional uplink modules: 1X100GQ (24ZP, 24XZP, 48ZP, 24F, 48F only), 2X40GQ, 4X10GF, 4X25GF (24ZP, 24XZP, 48ZP, 24F, 48F only). PoE models support perpetual and fast-boot PoE. Optics: ruckus-optics",
+  "note": "Optional uplink modules (one slot): 2X40GQ and 4X10GF on every model; 4X25GF and 1X100GQ on the 24ZP, 24XZP, 48ZP, 24F and 48F per the module list (the spec table limits the 24-port models to 2x 100G). The spec table lists \"Modular ports: 1/10/25G ... 4\" for every model, but the module list offers the 4X25GF only on the multigig and fiber models, so the gigabit models are modeled with the 4X10GF only. PoE models support perpetual and fast-boot PoE. Optics: ruckus-optics",
   "verify": [
     "buffer"
   ],
@@ -55,7 +55,7 @@
           "poeWatts": 0
         }
       ],
-      "uplinks": "q2",
+      "uplinks": "icx7550q",
       "poeBudgets": [],
       "switchingGbps": 368,
       "forwardingMpps": 274,
@@ -70,7 +70,7 @@
           "poeWatts": 0
         }
       ],
-      "uplinks": "q2",
+      "uplinks": "icx7550q",
       "poeBudgets": [],
       "switchingGbps": 416,
       "forwardingMpps": 309,
@@ -85,7 +85,7 @@
           "poeWatts": 30
         }
       ],
-      "uplinks": "q2",
+      "uplinks": "icx7550q",
       "poeBudgets": [
         {
           "config": "1x RPS22 (180-240V)",
@@ -113,7 +113,7 @@
           "poeWatts": 30
         }
       ],
-      "uplinks": "q2",
+      "uplinks": "icx7550q",
       "poeBudgets": [
         {
           "config": "1x RPS22 (180-240V)",
@@ -150,7 +150,7 @@
           "poeWatts": 90
         }
       ],
-      "uplinks": "c2",
+      "uplinks": "icx7550c24",
       "poeBudgets": [
         {
           "config": "1x RPS22 (180-240V)",
@@ -170,7 +170,10 @@
       "switchingGbps": 900,
       "forwardingMpps": 669,
       "note": "Perpetual and fast-boot PoE; 2x40/100G QSFP28; optional 1X100GQ module",
-      "verifyNote": "Two-supply PoE budgets: the spec table prints 1630 W (100-180V) and 1908 W (180-240V) in a cell spanning the 24ZP and 24XZP columns, while the model list and the RPS22 section say up to 1900W. Stored the lower 1900 W per CONTRIBUTING; 1630 W is read from the spanning cell"
+      "verifyNote": "Two-supply PoE budgets: the spec table prints 1630 W (100-180V) and 1908 W (180-240V) in a cell spanning the 24ZP and 24XZP columns, while the model list and the RPS22 section say up to 1900W. Stored the lower 1900 W per CONTRIBUTING; 1630 W is read from the spanning cell. Uplinks: the module list says the 1X100GQ is \"Only available for -24ZP, -24XZP, -48ZP, -24F, 48F models\", but the spec table gives the 24-port models \"4 x 40 or 2 x 100\" QSFP28 uplinks (max) against \"3 x 100\" on the 48-port models, so the 1X100GQ option is left out here",
+      "verify": [
+        "uplinks"
+      ]
     },
     {
       "sku": "ICX7550-24XZP",
@@ -185,7 +188,7 @@
           "poeWatts": 90
         }
       ],
-      "uplinks": "c2",
+      "uplinks": "icx7550c24",
       "poeBudgets": [
         {
           "config": "1x RPS22 (180-240V)",
@@ -205,7 +208,10 @@
       "switchingGbps": 1080,
       "forwardingMpps": 803,
       "note": "24x 100M/1/2.5/5/10G 802.3bt (90W). Perpetual and fast-boot PoE; 2x 40/100G QSFP28; optional 1X100GQ module",
-      "verifyNote": "Two-supply PoE budgets: the spec table prints 1630 W (100-180V) and 1908 W (180-240V) in a cell spanning the 24ZP and 24XZP columns, while the model list and the RPS22 section say up to 1900W. Stored the lower 1900 W per CONTRIBUTING; 1630 W is read from the spanning cell"
+      "verifyNote": "Two-supply PoE budgets: the spec table prints 1630 W (100-180V) and 1908 W (180-240V) in a cell spanning the 24ZP and 24XZP columns, while the model list and the RPS22 section say up to 1900W. Stored the lower 1900 W per CONTRIBUTING; 1630 W is read from the spanning cell. Uplinks: the module list says the 1X100GQ is \"Only available for -24ZP, -24XZP, -48ZP, -24F, 48F models\", but the spec table gives the 24-port models \"4 x 40 or 2 x 100\" QSFP28 uplinks (max) against \"3 x 100\" on the 48-port models, so the 1X100GQ option is left out here",
+      "verify": [
+        "uplinks"
+      ]
     },
     {
       "sku": "ICX7550-48ZP",
@@ -225,7 +231,7 @@
           "poeWatts": 90
         }
       ],
-      "uplinks": "c2",
+      "uplinks": "icx7550c48",
       "poeBudgets": [
         {
           "config": "1x RPS22 (180-240V)",
@@ -261,11 +267,15 @@
           "media": "sfp"
         }
       ],
-      "uplinks": "c2",
+      "uplinks": "icx7550c24",
       "poeBudgets": [],
       "switchingGbps": 1080,
       "forwardingMpps": 803,
-      "note": "24x 1/10G SFP+; optional 1X100GQ module"
+      "note": "24x 1/10G SFP+; optional 1X100GQ module",
+      "verify": [
+        "uplinks"
+      ],
+      "verifyNote": "Uplinks: the module list says the 1X100GQ is \"Only available for -24ZP, -24XZP, -48ZP, -24F, 48F models\", but the spec table gives the 24-port models \"4 x 40 or 2 x 100\" QSFP28 uplinks (max) against \"3 x 100\" on the 48-port models, so the 1X100GQ option is left out here"
     },
     {
       "sku": "ICX7550-48F",
@@ -287,7 +297,7 @@
           "media": "sfp"
         }
       ],
-      "uplinks": "c2",
+      "uplinks": "icx7550c48",
       "poeBudgets": [],
       "switchingGbps": 912,
       "forwardingMpps": 678,

@@ -444,6 +444,7 @@
     "options": [
       {
         "label": "No extension module: 2x 100G VC/uplink ports",
+        "base": true,
         "ports": [
           {
             "count": 2,
@@ -497,6 +498,7 @@
     "options": [
       {
         "label": "No uplink module: 2x 100G QSFP28 VC ports only (rear, dedicated to stacking)",
+        "base": true,
         "ports": []
       },
       {
@@ -844,6 +846,7 @@
     "options": [
       {
         "label": "No module: 16x 1/10G only",
+        "base": true,
         "ports": []
       },
       {
@@ -1060,12 +1063,160 @@
       }
     ]
   },
-  "c2": {
-    "modular": false,
+  "icx7550q": {
+    "modular": true,
     "options": [
       {
-        "label": "2x 40/100G QSFP28 (fixed; uplink/stack)",
+        "label": "No module: 2x 40G QSFP+ uplink/stack (fixed)",
+        "base": true,
         "ports": [
+          {
+            "count": 2,
+            "speedGbps": 40
+          }
+        ]
+      },
+      {
+        "label": "ICX7650-2X40GQ: 2x 40G QSFP+ module + 2x 40G QSFP+ fixed",
+        "ports": [
+          {
+            "count": 2,
+            "speedGbps": 40
+          },
+          {
+            "count": 2,
+            "speedGbps": 40
+          }
+        ]
+      },
+      {
+        "label": "ICX7650-4X10GF: 4x 1/10G SFP+ module + 2x 40G QSFP+ fixed",
+        "ports": [
+          {
+            "count": 4,
+            "speedGbps": 10
+          },
+          {
+            "count": 2,
+            "speedGbps": 40
+          }
+        ]
+      }
+    ]
+  },
+  "icx7550c24": {
+    "modular": true,
+    "options": [
+      {
+        "label": "No module: 2x 40/100G QSFP28 uplink/stack (fixed)",
+        "base": true,
+        "ports": [
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      },
+      {
+        "label": "ICX7650-2X40GQ: 2x 40G QSFP+ module + 2x 40/100G QSFP28 fixed",
+        "ports": [
+          {
+            "count": 2,
+            "speedGbps": 40
+          },
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      },
+      {
+        "label": "ICX7650-4X10GF: 4x 1/10G SFP+ module + 2x 40/100G QSFP28 fixed",
+        "ports": [
+          {
+            "count": 4,
+            "speedGbps": 10
+          },
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      },
+      {
+        "label": "ICX7550-4X25GF: 4x 1/10/25G SFP28 module + 2x 40/100G QSFP28 fixed",
+        "ports": [
+          {
+            "count": 4,
+            "speedGbps": 25
+          },
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      }
+    ]
+  },
+  "icx7550c48": {
+    "modular": true,
+    "options": [
+      {
+        "label": "No module: 2x 40/100G QSFP28 uplink/stack (fixed)",
+        "base": true,
+        "ports": [
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      },
+      {
+        "label": "ICX7650-2X40GQ: 2x 40G QSFP+ module + 2x 40/100G QSFP28 fixed",
+        "ports": [
+          {
+            "count": 2,
+            "speedGbps": 40
+          },
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      },
+      {
+        "label": "ICX7650-4X10GF: 4x 1/10G SFP+ module + 2x 40/100G QSFP28 fixed",
+        "ports": [
+          {
+            "count": 4,
+            "speedGbps": 10
+          },
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      },
+      {
+        "label": "ICX7550-4X25GF: 4x 1/10/25G SFP28 module + 2x 40/100G QSFP28 fixed",
+        "ports": [
+          {
+            "count": 4,
+            "speedGbps": 25
+          },
+          {
+            "count": 2,
+            "speedGbps": 100
+          }
+        ]
+      },
+      {
+        "label": "ICX7650-1X100GQ: 1x 100G QSFP28 module + 2x 40/100G QSFP28 fixed",
+        "ports": [
+          {
+            "count": 1,
+            "speedGbps": 100
+          },
           {
             "count": 2,
             "speedGbps": 100

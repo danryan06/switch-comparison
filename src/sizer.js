@@ -14,7 +14,8 @@ export function buildModel(DATA) {
   for (const [k, s] of Object.entries(DATA.sources)) SRC[k] = { t: s.title, u: s.url };
   const U = {}, upMod = {};
   for (const [k, o] of Object.entries(DATA.uplinks)) {
-    U[k] = o.options.map(x => ({ n: x.label, p: x.ports.map(p => [p.count, p.speedGbps]) }));
+    /* base: the option needs no module (the switch's built-in uplinks on a modular model). */
+    U[k] = o.options.map(x => ({ n: x.label, p: x.ports.map(p => [p.count, p.speedGbps]), base: !!x.base }));
     upMod[k] = !!o.modular;
   }
   const FAM = {}, SKUS = [];
@@ -132,22 +133,27 @@ export function stackReserved(rp, o, upS) {
   return Math.min(rp.count, o.p.reduce((a, x) => a + (x[1] === rp.speedGbps ? x[0] : 0), 0));
 }
 
-/* Uplinks at or above the requested speed across u switches, using the best uplink option.
+/* Uplinks at or above the requested speed across u switches.
    When the switches are stacked, each member loses the ports its stack reserves (s.rp):
    for example 2 per member on Aruba VSF, 4x 25G on EX4100, 4x 10G on EX4100-F.
+   The option used is the built-in one (base: no module to buy) when it already meets the requested
+   uplink count, and otherwise the option with the most uplinks.
    per is the best single-switch count before any stacking reservation. */
 export function uplinkAvail(model, s, req, u) {
   if (!s.up) return { n: 0, opt: null, stk: 0, stkSpeed: null, per: 0 };
   const stacked = !!(req.stack && u > 1 && s.rp);
-  let per = 0, best = -1, opt = null, lost = 0;
-  for (const o of model.U[s.up]) {
+  let per = 0, best = null;
+  const cands = model.U[s.up].map(o => {
     const n = o.p.reduce((a, x) => a + (x[1] >= req.upS ? x[0] : 0), 0);
     const r = stacked ? stackReserved(s.rp, o, req.upS) : 0;
     per = Math.max(per, n);
-    if (n - r > best) { best = n - r; opt = o; lost = r; }
-  }
-  if (per === 0) opt = null;
-  return { n: Math.max(0, best) * u, opt, stk: lost * u, stkSpeed: lost ? (s.rp.speedGbps ?? null) : null, per };
+    const c = { o, a: Math.max(0, n - r), r };
+    if (!best || c.a > best.a) best = c;
+    return c;
+  });
+  const base = req.upN > 0 && cands.find(c => c.o.base && c.a > 0 && c.a * u >= req.upN);
+  const pick = base || best;
+  return { n: pick.a * u, opt: per === 0 ? null : pick.o, stk: pick.r * u, stkSpeed: pick.r ? (s.rp.speedGbps ?? null) : null, per };
 }
 
 /* Splits u switches into stacks of at most max members, filling each stack before the next:
@@ -216,7 +222,7 @@ export function sizeOne(model, s, req) {
     if (up.stk) notes.push({ w: 1, t: `${/stack/i.test(f.stack.t) ? f.stack.t : f.stack.t + " stacking"} uses ${up.stk} uplink ports${up.stkSpeed ? ` (${spdLabel(up.stkSpeed)})` : ""}, leaving ${up.n}` });
     if (req.l3 === "bgp" && s.fam.startsWith("c") && s.fam !== "c9350") notes.push({ t: "BGP needs Network Advantage" });
     if (req.l3 === "ospf" && s.fam.startsWith("c9200")) notes.push({ t: "Full OSPF needs Network Advantage" });
-    if (model.upMod[s.up] && req.upN > 0) notes.push({ t: "Uplink module required: " + up.opt.n.split(":")[0] + " (sold separately)" });
+    if (model.upMod[s.up] && req.upN > 0 && !up.opt.base) notes.push({ t: "Uplink module required: " + up.opt.n.split(":")[0] + " (sold separately)" });
     if (s.note) notes.push({ t: s.note });
     let tier = "fit", reason = "", stacks = null;
     if (req.stack && u > 1 && s.smax === 1) {
