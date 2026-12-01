@@ -64,7 +64,13 @@ export const lcShort = s => s.lc.status === "endOfSupport" ? "End of support " +
 /* Can u switches of model s serve every demand? Demands take the slowest, lowest-PoE port that
    satisfies them, fastest and most power-hungry demands first, so scarce ports are not wasted. */
 export function portsFeasible(s, dem, u) {
-  const inv = s.ports.map(p => ({ g: p[1], w: p[2], m: p[3], n: p[0] * u })).sort((a, b) => a.g - b.g || a.w - b.w);
+  return fitsInventory(s.ports.map(p => ({ g: p[1], w: p[2], m: p[3], n: p[0] * u })), dem);
+}
+
+/* Port inventory check shared by portsFeasible() and placePoe(): inv is [{ g, w, m, n }] (speed, per-port PoE,
+   media, free count) and is used up in place. */
+function fitsInventory(inv, dem) {
+  inv.sort((a, b) => a.g - b.g || a.w - b.w);
   const ds = [...dem].sort((a, b) => b.spd - a.spd || b.w - a.w);
   for (const d of ds) {
     let need = d.qty;
@@ -75,6 +81,41 @@ export function portsFeasible(s, dem, u) {
     if (need > 0) return false;
   }
   return true;
+}
+
+/* Places every powered device on one of u switches of model s and returns the PoE load of each switch.
+   Devices go heaviest first (then fastest) onto the least-loaded switch that still has a free copper port
+   meeting the device's speed and wattage; on that switch the device takes the slowest, lowest-PoE port that
+   fits, as portsFeasible() does. Afterwards the unpowered demand (data and fiber ports) must still fit in the
+   ports left over across all switches. Returns null when this greedy placement cannot place everything, so the
+   caller can fall back to the conservative per-group figure.
+   Result: { loads: [W per switch], groups: [[{ name, n, w }] per switch], max, lb } where lb is the lower bound
+   max(total W / u, heaviest device W). max === lb means the placement is optimal. */
+export function placePoe(s, groups, u, rest = []) {
+  const sw = Array.from({ length: u }, () => ({ load: 0, inv: s.ports.map(p => ({ g: p[1], w: p[2], m: p[3], n: p[0] })).sort((a, b) => a.g - b.g || a.w - b.w), got: new Map() }));
+  const devs = groups.map((g, i) => ({ ...g, i })).filter(g => g.qty > 0).sort((a, b) => b.w - a.w || b.spd - a.spd);
+  let total = 0, heaviest = 0;
+  for (const g of devs) {
+    total += g.qty * g.w; if (g.w > heaviest) heaviest = g.w;
+    for (let k = 0; k < g.qty; k++) {
+      let placed = false;
+      for (const x of [...sw].sort((a, b) => a.load - b.load)) {
+        const port = x.inv.find(t => t.m === "rj45" && t.n > 0 && t.g >= g.spd && t.w >= g.w);
+        if (!port) continue;
+        port.n--; x.load += g.w; x.got.set(g.i, (x.got.get(g.i) || 0) + 1); placed = true; break;
+      }
+      if (!placed) return null;
+    }
+  }
+  /* Leftover ports are pooled: data and fiber ports draw no PoE, so which switch they land on does not matter. */
+  const pool = [];
+  for (const x of sw) for (const t of x.inv) if (t.n > 0) pool.push({ ...t });
+  if (rest.length && !fitsInventory(pool, rest)) return null;
+  const loads = sw.map(x => x.load);
+  return {
+    loads, max: Math.max(...loads), lb: Math.max(total / u, heaviest),
+    groups: sw.map(x => [...x.got].sort((a, b) => a[0] - b[0]).map(([i, n]) => ({ name: groups[i].name || "devices", n, w: groups[i].w })))
+  };
 }
 
 /* Uplink ports one member gives up to the stack, out of option o, counting only ports at or above
@@ -117,7 +158,9 @@ export function stackSplit(u, max) {
 
 /* Sizes one model against a request. Returns null when the model is out of scope,
    { rej: reason } when it cannot meet the request, or the fewest-switches plan:
-   { s, u, cfg, W, perSw, up, notes, ports, tier, reason, stacks }.
+   { s, u, cfg, W, perSw, up, notes, ports, tier, reason, stacks, place }.
+   place is the device placement from placePoe() that perSw was sized on, or null when the conservative
+   per-group bound was used (no PoE demand, or the greedy placement could not do better).
    tier is "fit" unless stacking was asked for and the plan cannot be one stack:
    "multi" when a stackable family needs more members than its limit (stacks holds the split),
    "separate" when the family cannot stack at all (maxMembers 1). reason says why, for the UI.
@@ -152,9 +195,15 @@ export function sizeOne(model, s, req) {
   for (let u = 1; u <= 12; u++) {
     if (!portsFeasible(s, dem, u)) continue;
     const up = uplinkAvail(model, s, req, u); if (up.n < req.upN) continue;
-    /* Devices are whole: with u switches, some switch carries ceil(qty/u) of each group.
-       Size the supply for that busiest switch, not for an even split of the total watts. */
-    const perSw = req.groups.reduce((a, g) => a + Math.ceil(g.qty / u) * g.w, 0) * (1 + req.head / 100);
+    /* Devices are whole, so size the supply for the busiest switch, not an even split of the total watts.
+       The conservative bound puts ceil(qty/u) of every group on one switch; placePoe() spreads the devices
+       across the switches (respecting each switch's ports) and is used whenever it is lower. For a single
+       group both give ceil(qty/u) x W. */
+    const bound = req.groups.reduce((a, g) => a + Math.ceil(g.qty / u) * g.w, 0);
+    /* dem lists the device groups first, then data and fiber ports. */
+    const pl = W > 0 ? placePoe(s, req.groups, u, dem.slice(req.groups.length)) : null;
+    const place = pl && pl.max <= bound ? pl : null;
+    const perSw = (place ? place.max : bound) * (1 + req.head / 100);
     let cfg = null; if (W > 0) { cfg = cfgs.find(c => usableW(s, c) >= perSw); if (!cfg) continue; }
     const notes = [];
     if (!isCur(s)) notes.push({ w: 1, t: lcShort(s) });
@@ -174,7 +223,7 @@ export function sizeOne(model, s, req) {
       stacks = stackSplit(u, f.stack.max); tier = "multi";
       reason = `${stacks.length} stacks (${stacks.join(" + ")}): ${f.stack.t} allows ${f.stack.max} members`;
     }
-    return { s, u, cfg, W, perSw, up, notes, ports: totalPorts(s) * u, tier, reason, stacks };
+    return { s, u, cfg, W, perSw, up, notes, ports: totalPorts(s) * u, tier, reason, stacks, place };
   }
   return { rej: "Needs more than 12 switches" };
 }
