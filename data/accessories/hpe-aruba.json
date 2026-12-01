@@ -1,7 +1,7 @@
 {
   "vendor": "HPE Aruba",
   "source": "aruba-optics",
-  "opticsMatrixUrl": "https://hpe.com/networking/support (Aruba Switch Transceiver Guide)",
+  "opticsMatrixUrl": "https://arubanetworking.hpe.com/techdocs/Switches/xcvrs/xcvr_guide/Content/home.htm",
   "note": "Aruba CX has no dedicated stacking cable. VSF (CX 6300) runs over the front-panel SFP+/SFP28 ports using standard DACs; VSX (CX 8100/8325/8360) runs over a QSFP28 DAC or optics inter-switch link. CX 8100/8325/8360 datasheets state 10G LRM is not supported.",
   "parts": [
     {

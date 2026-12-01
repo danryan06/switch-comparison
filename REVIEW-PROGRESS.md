@@ -6,9 +6,9 @@ stacked on the previous step's branch. Resume at the first step not marked DONE.
 | Step | Status | Branch | Base | Summary |
 |---|---|---|---|---|
 | 0 Baseline | DONE | review/0-baseline | main (edb83ab) | Recorded npm test, validate and build results on main |
-| 1 HPE Aruba optics matrix URL | TODO | | | |
-| 2 Meter sources | TODO | | | |
-| 3 Enforce the JSON Schema | TODO | | | |
+| 1 HPE Aruba optics matrix URL | DONE | review/1-aruba-optics-url | review/0-baseline | Aruba opticsMatrixUrl now the HPE techdocs transceiver guide; all data URLs must be valid https with no spaces (validator + tests) |
+| 2 Meter sources | DONE (overview values flagged, needs your OK) | review/2-meter-sources | review/1-aruba-optics-url | Meter re-cited to docs.meter.com s1/s2/s3/ms12; S2/S3 buffer 3 Mb; 12-port switching null; overview-only switching capacity flagged |
+| 3 Enforce the JSON Schema | DONE | review/3-enforce-schema | review/2-meter-sources | Zero-dependency checkSchema() enforces data/schema.json (types incl. integer, required, enum, constraints); duplicated hand checks removed; no data fixes needed |
 | 4 Juniper Virtual Chassis port accounting | TODO | | | |
 | 5 Stack limits, three-tier results | TODO | | | |
 | 6 Vendor image domains | TODO | | | |
