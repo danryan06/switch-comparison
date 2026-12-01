@@ -164,6 +164,12 @@ describe('validateAccessoryImages', () => {
     const m = real(); m.images[0].source_page_url = 'https://www.example-reseller.com/p/1';
     assert.ok(has(run(m).errors, /is not a vendor domain/));
   });
+  test("source on another vendor's domain is an error", () => {
+    const m = real();
+    const e = m.images.find(x => x.vendor !== 'Arista');
+    e.source_page_url = 'https://www.arista.com/en/products/transceivers-cables';
+    assert.ok(has(run(m).errors, new RegExp(`host "www.arista.com" is not one of ${e.vendor}'s own domains`)));
+  });
   test('source that is not https', () => {
     const m = real(); m.images[0].source_page_url = m.images[0].source_page_url.replace('https://', 'http://');
     assert.ok(has(run(m).errors, /must be https/));

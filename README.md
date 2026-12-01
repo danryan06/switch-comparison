@@ -96,7 +96,7 @@ Every URL in the data (source `url`, a catalog's `opticsMatrixUrl`, a lifecycle 
 
 It also warns about housekeeping: sources or uplink sets that nothing references, sources with no `retrieved` date, a data date in `data/index.json` older than the newest source `retrieved` date, and properties that `data/schema.json` does not declare (a warning, so a new field gets documented in the schema).
 
-For accessory images it checks that every catalog SKU appears exactly once in `data/accessory-images.json` (with an image or a reason), that each image's SKU exists in its vendor's catalog, that each file exists and is under 300 KB, and that each source is an https link on a vendor domain taken from `data/sources.json` or a catalog's `opticsMatrixUrl`. The sourcing rules are in CONTRIBUTING.md.
+For accessory images it checks that every catalog SKU appears exactly once in `data/accessory-images.json` (with an image or a reason), that each image's SKU exists in its vendor's catalog, that each file exists and is under 300 KB, and that each source is an https link on that same vendor's own domain, taken from its catalog's `source` and `opticsMatrixUrl` or its families' sources (an image sourced from another vendor's domain is an error). The sourcing rules are in CONTRIBUTING.md.
 
 ## License
 
