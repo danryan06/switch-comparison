@@ -135,6 +135,8 @@ a.ghost{display:inline-block;text-decoration:none;color:inherit}
 details.rej{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
 details.rej summary{cursor:pointer;font-weight:600}
 details.rej ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+details.rej.tier p.small{margin:8px 0 0}
+details.rej.tier li{margin:4px 0}
 .empty{padding:24px;text-align:left;color:var(--muted)}
 
 /* faceplate */
@@ -386,6 +388,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
         <div class="resHead"><h2 id="resTitle">Results</h2><div class="barActs"><button type="button" class="ghost" id="copySizeLink">Copy link</button><p id="resSub"></p></div></div>
         <div id="resList"></div>
         <div id="resMore"></div>
+        <details class="rej tier" id="multiBox"><summary id="multiSum"></summary><p class="small">These would work as switches, but not as one stack: each needs more members than its stacking technology allows. They are not ranked with the fits above.</p><ul id="multiList"></ul></details>
+        <details class="rej tier" id="sepBox"><summary id="sepSum"></summary><p class="small">These families cannot stack, so the plan is separate switches managed one by one. They are not ranked with the fits above.</p><ul id="sepList"></ul></details>
         <details class="rej" id="rejBox"><summary id="rejSum"></summary><ul id="rejList"></ul></details>
       </div>
     </div>
@@ -660,14 +664,22 @@ function runSize(){
   const W=req.groups.reduce((a,g)=>a+g.qty*g.w,0);
   const fast=req.groups.filter(g=>g.spd>1).reduce((a,g)=>a+g.qty,0);
   $("#reqSummary").innerHTML=`<div><b>${fmt(need)}</b>access ports</div><div><b>${fmt(Math.round(W*(1+req.head/100)))} W</b>PoE ${req.head?`incl. ${req.head}% headroom`:"allocated"}</div><div><b>${fmt(fast)}</b>multigig ports</div><div><b>${req.upN} x ${spdLabel(req.upS)}</b>uplinks</div>`;
-  const {ok,rej}=sizeAll(MODEL,req);
-  $("#resTitle").textContent=ok.length?`${ok.length} models fit`:"Nothing fits yet";
+  const {ok,multi,separate,rej}=sizeAll(MODEL,req);
+  $("#resTitle").textContent=ok.length?`${ok.length} models fit${req.stack?" as one stack":""}`:req.stack&&(multi.length||separate.length)?"Nothing fits as one stack":"Nothing fits yet";
   $("#toResults").textContent=ok.length?`See results (${ok.length} fit) \u2193`:"See why nothing fits \u2193";
   $("#resSub").textContent=ok.length?"Sorted by fewest switches, then smallest power supply":"";
   const show=showAll?ok:ok.slice(0,8);
-  $("#resList").innerHTML=ok.length?show.map((r,i)=>resultCard(r,i===0)).join(""):`<div class="panel empty">No model covers every requirement. The reasons are listed below, so loosen whichever one is blocking the most models.</div>`;
+  $("#resList").innerHTML=ok.length?show.map((r,i)=>resultCard(r,i===0)).join(""):(multi.length||separate.length?`<div class="panel empty">No model covers every requirement as one stack. Designs that need more than one stack, or separate switches, are listed below.</div>`:`<div class="panel empty">No model covers every requirement. The reasons are listed below, so loosen whichever one is blocking the most models.</div>`);
   $("#resMore").innerHTML=ok.length>8?`<button class="ghost" id="moreBtn">${showAll?"Show top 8":"Show all "+ok.length}</button>`:"";
   if(ok.length>8)$("#moreBtn").onclick=()=>{showAll=!showAll;runSize()};
+  /* Stacking asked for: plans that need several stacks, or families that cannot stack, are listed apart and collapsed. */
+  const tierItem=r=>`<li><button class="linkbtn" data-open="${esc(r.s.sku)}">${r.u} x ${esc(modelName(r.s))}</button> <span class="small">(${esc(modelSub(r.s))})</span>: ${esc(r.reason)}</li>`;
+  $("#multiBox").style.display=multi.length?"block":"none";
+  $("#multiSum").textContent=`Needs more than one stack (${multi.length})`;
+  $("#multiList").innerHTML=multi.map(tierItem).join("");
+  $("#sepBox").style.display=separate.length?"block":"none";
+  $("#sepSum").textContent=`Can't stack: separate switches (${separate.length})`;
+  $("#sepList").innerHTML=separate.map(tierItem).join("");
   const keys=Object.keys(rej);
   const nrej=keys.reduce((a,k)=>a+rej[k].length,0);
   $("#rejBox").style.display=nrej?"block":"none";

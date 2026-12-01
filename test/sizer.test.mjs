@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildModel, usableW, portsFeasible, uplinkAvail, stackReserved, sizeOne, sizeAll } from '../src/sizer.js';
+import { buildModel, usableW, portsFeasible, uplinkAvail, stackReserved, stackSplit, sizeOne, sizeAll } from '../src/sizer.js';
 import { loadData } from '../scripts/lib.mjs';
 
 /* A small, hand-built catalog so each rule can be pinned down exactly. */
@@ -37,6 +37,12 @@ function fixture() {
       ]),
       fam('vsf', { rp: { count: 2, speedGbps: null }, vendor: 'Vsfco', stacking: { tech: 'VSF' } }, [
         { sku: 'V-24P', accessPorts: [{ count: 24, speedGbps: 1, poeWatts: 30 }], uplinks: 'up4x10', poeBudgets: [{ config: '740W', watts: 740 }], switchingGbps: 128 }
+      ]),
+      fam('solo', { vendor: 'Soloco', stacking: { tech: 'None', maxMembers: 1 } }, [
+        { sku: 'SOLO-24P', accessPorts: [{ count: 24, speedGbps: 1, poeWatts: 30 }], uplinks: 'up4x10', poeBudgets: [{ config: '740W', watts: 740 }], switchingGbps: 128 }
+      ]),
+      fam('fab', { vendor: 'Fabco', stacking: { tech: 'FabricLink', maxMembers: null } }, [
+        { sku: 'FAB-24P', accessPorts: [{ count: 24, speedGbps: 1, poeWatts: 30 }], uplinks: 'up4x10', poeBudgets: [{ config: '740W', watts: 740 }], switchingGbps: 128 }
       ]),
       fam('agg', { role: 'aggregation' }, [
         { sku: 'AGG-48Y', accessPorts: [{ count: 48, speedGbps: 25, poeWatts: 0, media: 'sfp' }], switchingGbps: 4000 }
@@ -199,6 +205,72 @@ describe('sizeAll', () => {
     assert.ok(order.indexOf('A-48Px1') < order.indexOf('A-24Px2'));
     assert.ok(rej['End of sale'].includes('OLD-24P'));
     assert.ok(!ok.some(r => r.s.sku === 'AGG-48Y'));
+  });
+});
+
+describe('stack limits: three-tier results', () => {
+  const nine = 24 * 8 + 1; // data ports that need 9 of the 24-port switches
+  test('stackSplit fills each stack before the next', () => {
+    assert.deepEqual(stackSplit(9, 8), [8, 1]);
+    assert.deepEqual(stackSplit(16, 8), [8, 8]);
+    assert.deepEqual(stackSplit(3, 8), [3]);
+  });
+  test('a stack exceeding max members goes to "needs more than one stack" with its topology', () => {
+    const { ok, multi, separate } = sizeAll(model, req({ data: nine, stack: true }));
+    const r = multi.find(x => x.s.sku === 'A-24P');
+    assert.ok(r, 'A-24P is in multi');
+    assert.equal(r.u, 9);
+    assert.equal(r.tier, 'multi');
+    assert.deepEqual(r.stacks, [8, 1]);
+    assert.equal(r.reason, '2 stacks (8 + 1): AcmeStack allows 8 members');
+    assert.ok(!ok.some(x => x.s.sku === 'A-24P'), 'never ranked alongside real fits');
+    assert.ok(!separate.some(x => x.s.sku === 'A-24P'));
+    assert.ok(ok.some(x => x.s.sku === 'A-48P' && x.u === 5), 'A-48P fits as one 5-member stack');
+  });
+  test('a non-stackable family with several switches goes to "can\'t stack: separate switches"', () => {
+    const { ok, multi, separate } = sizeAll(model, req({ data: 30, stack: true }));
+    const r = separate.find(x => x.s.sku === 'SOLO-24P');
+    assert.ok(r);
+    assert.equal(r.u, 2);
+    assert.equal(r.tier, 'separate');
+    assert.equal(r.reason, 'Not stackable: 2 separate switches');
+    assert.ok(!ok.some(x => x.s.sku === 'SOLO-24P'));
+    assert.ok(!multi.some(x => x.s.sku === 'SOLO-24P'));
+  });
+  test('a single non-stackable switch is still a real fit', () => {
+    const { ok } = sizeAll(model, req({ data: 20, stack: true }));
+    assert.ok(ok.some(x => x.s.sku === 'SOLO-24P' && x.u === 1 && x.tier === 'fit'));
+  });
+  test('fabric-managed families with no member limit stay in the main results', () => {
+    const { ok } = sizeAll(model, req({ data: nine, stack: true }));
+    const r = ok.find(x => x.s.sku === 'FAB-24P');
+    assert.equal(r.u, 9);
+    assert.ok(r.notes.some(n => /No hardware stack: managed as one fabric via FabricLink/.test(n.t)));
+  });
+  test('stacking unchecked: every plan stays in the main results, as before', () => {
+    const unstacked = sizeAll(model, req({ data: nine, stack: false }));
+    assert.deepEqual(unstacked.multi, []);
+    assert.deepEqual(unstacked.separate, []);
+    const order = unstacked.ok.map(r => `${r.s.sku}x${r.u}`);
+    assert.ok(order.includes('A-24Px9') && order.includes('SOLO-24Px9'));
+    assert.ok(unstacked.ok.every(r => r.tier === 'fit' && r.reason === '' && r.stacks === null));
+    assert.ok(unstacked.ok.every(r => !r.notes.some(n => /stack/i.test(n.t))), 'no stacking notes without stacking');
+    const sep = sizeAll(model, req({ data: 30, stack: false }));
+    assert.ok(sep.ok.some(r => r.s.sku === 'SOLO-24P' && r.u === 2));
+  });
+  test('real catalog: stacked results split into the three tiers, unstacked has only one', () => {
+    const real = buildModel(loadData());
+    const big = req({ groups: [{ qty: 200, w: 30, spd: 1 }], data: 300, stack: true });
+    const t = sizeAll(real, big);
+    for (const r of t.ok) {
+      const max = real.FAM[r.s.fam].stack.max;
+      assert.ok(r.u === 1 || max === null || r.u <= max, `${r.s.sku} x${r.u} fits one stack`);
+    }
+    for (const r of t.multi) assert.ok(r.u > real.FAM[r.s.fam].stack.max && real.FAM[r.s.fam].stack.max > 1, r.s.sku);
+    for (const r of t.separate) assert.equal(real.FAM[r.s.fam].stack.max, 1, r.s.sku);
+    assert.ok(t.multi.length > 0 && t.separate.length > 0);
+    const flat = sizeAll(real, { ...big, stack: false });
+    assert.equal(flat.multi.length + flat.separate.length, 0);
   });
 });
 

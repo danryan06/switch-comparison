@@ -107,9 +107,20 @@ export function uplinkAvail(model, s, req, u) {
   return { n: Math.max(0, best) * u, opt, stk: lost * u, stkSpeed: lost ? (s.rp.speedGbps ?? null) : null, per };
 }
 
+/* Splits u switches into stacks of at most max members, filling each stack before the next:
+   9 switches with an 8-member limit is [8, 1]. */
+export function stackSplit(u, max) {
+  const out = [];
+  for (let left = u; left > 0; left -= max) out.push(Math.min(max, left));
+  return out;
+}
+
 /* Sizes one model against a request. Returns null when the model is out of scope,
    { rej: reason } when it cannot meet the request, or the fewest-switches plan:
-   { s, u, cfg, W, perSw, up, notes, ports }.
+   { s, u, cfg, W, perSw, up, notes, ports, tier, reason, stacks }.
+   tier is "fit" unless stacking was asked for and the plan cannot be one stack:
+   "multi" when a stackable family needs more members than its limit (stacks holds the split),
+   "separate" when the family cannot stack at all (maxMembers 1). reason says why, for the UI.
    req: { groups:[{qty,w,spd,name}], data, fibN, fibS, upN, upS, ff, env, l3, head, stack, eos, vendors:Set } */
 export function sizeOne(model, s, req) {
   const f = model.FAM[s.fam];
@@ -149,29 +160,39 @@ export function sizeOne(model, s, req) {
     if (!isCur(s)) notes.push({ w: 1, t: lcShort(s) });
     if (req.stack && u > 1 && f.stack.max === null) notes.push({ t: `No hardware stack: managed as one fabric via ${f.stack.t}` });
     if (req.l3 !== "l2" && f.v === "Fortinet") notes.push({ t: "Routing needs Advanced Features license" });
-    if (req.stack && u > 1 && f.stack.max === 1) notes.push({ w: 1, t: "Not stackable: managed as separate switches" });
     if (s.ff !== "1RU") notes.push({ t: s.ff + (s.fanless ? ", fanless" : "") });
     if (s.pd) notes.push({ t: "Can be PoE powered" });
-    if (req.stack && f.stack.max !== null && f.stack.max > 1 && u > f.stack.max) notes.push({ w: 1, t: `Exceeds the ${f.stack.max}-member ${f.stack.t} limit` });
     if (up.stk) notes.push({ w: 1, t: `${/stack/i.test(f.stack.t) ? f.stack.t : f.stack.t + " stacking"} uses ${up.stk} uplink ports${up.stkSpeed ? ` (${spdLabel(up.stkSpeed)})` : ""}, leaving ${up.n}` });
     if (req.l3 === "bgp" && s.fam.startsWith("c") && s.fam !== "c9350") notes.push({ t: "BGP needs Network Advantage" });
     if (req.l3 === "ospf" && s.fam.startsWith("c9200")) notes.push({ t: "Full OSPF needs Network Advantage" });
     if (model.upMod[s.up] && req.upN > 0) notes.push({ t: "Uplink module required: " + up.opt.n.split(":")[0] + " (sold separately)" });
     if (s.note) notes.push({ t: s.note });
-    return { s, u, cfg, W, perSw, up, notes, ports: totalPorts(s) * u };
+    let tier = "fit", reason = "", stacks = null;
+    if (req.stack && u > 1 && f.stack.max === 1) {
+      tier = "separate"; reason = `Not stackable: ${u} separate switches`;
+    } else if (req.stack && u > 1 && f.stack.max !== null && u > f.stack.max) {
+      stacks = stackSplit(u, f.stack.max); tier = "multi";
+      reason = `${stacks.length} stacks (${stacks.join(" + ")}): ${f.stack.t} allows ${f.stack.max} members`;
+    }
+    return { s, u, cfg, W, perSw, up, notes, ports: totalPorts(s) * u, tier, reason, stacks };
   }
   return { rej: "Needs more than 12 switches" };
 }
 
 /* Sizes every model and ranks the fits: fewest switches, then smallest usable supply, then fewest ports,
-   then highest switching capacity. Returns { ok, rej } where rej maps a reason to the SKUs it ruled out. */
+   then highest switching capacity. Returns { ok, multi, separate, rej } where rej maps a reason to the SKUs
+   it ruled out. With stacking asked for, ok holds only plans that work as one stack within the family's
+   member limit; plans needing several stacks go to multi and non-stackable families to separate, each
+   ranked on its own and never alongside real fits. Without stacking every plan is in ok, as before. */
 export function sizeAll(model, req) {
-  const ok = [], rej = {};
+  const ok = [], multi = [], separate = [], rej = {};
   for (const s of model.SKUS) {
     const r = sizeOne(model, s, req);
     if (!r) continue;
-    if (r.rej) (rej[r.rej] = rej[r.rej] || []).push(s.sku); else ok.push(r);
+    if (r.rej) (rej[r.rej] = rej[r.rej] || []).push(s.sku);
+    else (r.tier === "multi" ? multi : r.tier === "separate" ? separate : ok).push(r);
   }
-  ok.sort((a, b) => a.u - b.u || (a.cfg && b.cfg ? usableW(a.s, a.cfg) - usableW(b.s, b.cfg) : 0) || a.ports - b.ports || b.s.sw - a.s.sw);
-  return { ok, rej };
+  const rank = (a, b) => a.u - b.u || (a.cfg && b.cfg ? usableW(a.s, a.cfg) - usableW(b.s, b.cfg) : 0) || a.ports - b.ports || b.s.sw - a.s.sw;
+  ok.sort(rank); multi.sort(rank); separate.sort(rank);
+  return { ok, multi, separate, rej };
 }
