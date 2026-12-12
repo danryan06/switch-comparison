@@ -277,6 +277,68 @@
       "forwardingMpps": 476.19
     },
     {
+      "sku": "C9300-24UB",
+      "accessPorts": [
+        {
+          "count": 24,
+          "speedGbps": 1,
+          "poeWatts": 60
+        }
+      ],
+      "uplinks": "m9300",
+      "poeBudgets": [
+        {
+          "config": "1x 1100W (default)",
+          "watts": 830
+        },
+        {
+          "config": "1100W + 715W",
+          "watts": 1440
+        },
+        {
+          "config": "2x 1100W",
+          "watts": 1440
+        }
+      ],
+      "switchingGbps": 208,
+      "forwardingMpps": 154.76,
+      "macTable": "64,000",
+      "routeScale": "112,000 (48,000 direct routes and 64,000 indirect routes)",
+      "buffer": "32 MB",
+      "note": "Higher-scale SKU: stacks only with other higher-scale models (C9300-24UB, C9300-24UXB, C9300-48UB); mixed stacking with standard Catalyst 9300 is not supported"
+    },
+    {
+      "sku": "C9300-24UXB",
+      "accessPorts": [
+        {
+          "count": 24,
+          "speedGbps": 10,
+          "poeWatts": 60
+        }
+      ],
+      "uplinks": "m9300",
+      "poeBudgets": [
+        {
+          "config": "1x 1100W (default)",
+          "watts": 560
+        },
+        {
+          "config": "1100W + 715W",
+          "watts": 1275
+        },
+        {
+          "config": "2x 1100W",
+          "watts": 1440
+        }
+      ],
+      "switchingGbps": 640,
+      "forwardingMpps": 476.19,
+      "macTable": "64,000",
+      "routeScale": "112,000 (48,000 direct routes and 64,000 indirect routes)",
+      "buffer": "64 MB",
+      "note": "Higher-scale SKU: stacks only with other higher-scale models (C9300-24UB, C9300-24UXB, C9300-48UB); mixed stacking with standard Catalyst 9300 is not supported"
+    },
+    {
       "sku": "C9300-24H",
       "accessPorts": [
         {

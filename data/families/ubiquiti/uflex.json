@@ -101,6 +101,33 @@
       "note": "Marketed as Flex Mini 2.5G. Powered by 802.3af/at PoE or a 5V USB-C adapter. No PoE output. MAC table 4,000"
     },
     {
+      "sku": "USW-Flex-2.5G-8",
+      "source": "ui-usw-flex-2-5g-8",
+      "accessPorts": [
+        {
+          "count": 8,
+          "speedGbps": 2.5,
+          "poeWatts": 0
+        },
+        {
+          "count": 1,
+          "speedGbps": 10,
+          "poeWatts": 0
+        },
+        {
+          "count": 1,
+          "speedGbps": 10,
+          "poeWatts": 0,
+          "media": "sfp"
+        }
+      ],
+      "poeBudgets": [],
+      "switchingGbps": 60,
+      "forwardingMpps": 45,
+      "formFactor": "Compact",
+      "note": "Powered by PoE+ or a 5V USB-C adapter. No PoE output. The 10GbE RJ45 (10G/5G/2.5G/1G/100M) and 10G SFP+ (10G/1G) ports are listed as access ports. MAC table 4,000"
+    },
+    {
       "sku": "USW-Flex-2.5G-8-PoE",
       "source": "ui-usw-flex-2-5g-8-poe",
       "accessPorts": [
@@ -134,6 +161,33 @@
       "formFactor": "Compact",
       "fanless": true,
       "note": "Marketed as Flex 2.5G PoE. 8x 2.5G all PoE++ (up to 64W/port). One 10G uplink offered as a combo: either 10G RJ45 (which doubles as the PoE+++ power input) or 10G SFP+, one active at a time, not both. MAC table 4,000"
+    },
+    {
+      "sku": "USW-Flex-XG",
+      "source": "ui-usw-flex-xg",
+      "accessPorts": [
+        {
+          "count": 1,
+          "speedGbps": 1,
+          "poeWatts": 0
+        },
+        {
+          "count": 4,
+          "speedGbps": 10,
+          "poeWatts": 0
+        }
+      ],
+      "poeBudgets": [],
+      "switchingGbps": 82,
+      "forwardingMpps": 61,
+      "formFactor": "Compact",
+      "note": "Powered by PoE+ input or USB Type-C 5V DC (5A); external AC/DC supply 25W. No PoE output listed. Max power consumption 25W",
+      "mounting": [
+        "desktop",
+        "wall"
+      ],
+      "macTable": "16,000",
+      "buffer": "1.5 MB"
     }
   ]
 }

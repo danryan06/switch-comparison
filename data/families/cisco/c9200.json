@@ -97,6 +97,29 @@
       "forwardingMpps": 261.9
     },
     {
+      "sku": "C9200-24PB",
+      "accessPorts": [
+        {
+          "count": 24,
+          "speedGbps": 1,
+          "poeWatts": 30
+        }
+      ],
+      "uplinks": "m9200",
+      "poeBudgets": [
+        {
+          "config": "1x 600W (default)",
+          "watts": 370
+        },
+        {
+          "config": "2x 600W",
+          "watts": 740
+        }
+      ],
+      "switchingGbps": 128,
+      "forwardingMpps": 95.23
+    },
+    {
       "sku": "C9200-48T",
       "accessPorts": [
         {
@@ -156,6 +179,29 @@
       "switchingGbps": 176,
       "forwardingMpps": 130.95,
       "note": "Partial PoE+ model"
+    },
+    {
+      "sku": "C9200-48PB",
+      "accessPorts": [
+        {
+          "count": 48,
+          "speedGbps": 1,
+          "poeWatts": 30
+        }
+      ],
+      "uplinks": "m9200",
+      "poeBudgets": [
+        {
+          "config": "1x 1kW (default)",
+          "watts": 740
+        },
+        {
+          "config": "2x 1kW",
+          "watts": 1440
+        }
+      ],
+      "switchingGbps": 176,
+      "forwardingMpps": 130.95
     },
     {
       "sku": "C9200-48PXG",

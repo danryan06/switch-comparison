@@ -663,5 +663,45 @@
     "title": "RUCKUS ICX 7550 Switch Data Sheet (PA-115092.7-EN), CommScope-hosted",
     "url": "https://webresources.commscope.com/download/assets/RUCKUS+ICX+7550+Switch+Data+Sheet/98801de43bd511f0ba74ea1fa90d937b",
     "retrieved": "2026-12-01"
+  },
+  "ui-usw-16-poe": {
+    "title": "UniFi USW-16-POE Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-16-poe?subcategory=all-switching",
+    "retrieved": "2026-12-11"
+  },
+  "ui-usw-24-poe": {
+    "title": "UniFi USW-24-POE Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-24-poe?subcategory=all-switching",
+    "retrieved": "2026-12-11"
+  },
+  "ui-usw-48": {
+    "title": "UniFi USW-48 Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-48?subcategory=all-switching",
+    "retrieved": "2026-12-11"
+  },
+  "ui-usw-flex-2-5g-8": {
+    "title": "Ubiquiti UniFi Flex 2.5G (USW-Flex-2.5G-8) Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-flex-2-5g-8?subcategory=all-switching",
+    "retrieved": "2026-12-11"
+  },
+  "ui-usw-flex-xg": {
+    "title": "Ubiquiti UniFi Flex 10 GbE (USW-Flex-XG) Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-flex-xg?subcategory=all-switching",
+    "retrieved": "2026-12-11"
+  },
+  "ui-usw-industrial-din-8-poe": {
+    "title": "Ubiquiti UniFi Industrial DIN 8 PoE (USW-Industrial-DIN-8-PoE) Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-industrial-din-8-poe?subcategory=all-switching",
+    "retrieved": "2026-12-11"
+  },
+  "ui-usw-industrial-din-8": {
+    "title": "Ubiquiti UniFi Industrial DIN 8 (USW-Industrial-DIN-8) Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-industrial-din-8?subcategory=all-switching",
+    "retrieved": "2026-12-11"
+  },
+  "ui-usw-pro-8-poe": {
+    "title": "UniFi USW-Pro-8-PoE Tech Specs",
+    "url": "https://techspecs.ui.com/unifi/switching/usw-pro-8-poe?subcategory=all-switching",
+    "retrieved": "2026-12-11"
   }
 }
