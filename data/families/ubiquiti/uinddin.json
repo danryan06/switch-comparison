@@ -32,7 +32,6 @@
   "additionalSources": [
     "ui-usw-industrial-din-8-poe"
   ],
-  "ruggedized": true,
   "operatingTempC": {
     "min": -30,
     "max": 70
