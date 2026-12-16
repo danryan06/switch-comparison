@@ -703,5 +703,10 @@
     "title": "UniFi USW-Pro-8-PoE Tech Specs",
     "url": "https://techspecs.ui.com/unifi/switching/usw-pro-8-poe?subcategory=all-switching",
     "retrieved": "2026-12-11"
+  },
+  "ui-store-usw-industrial-din-8-poe": {
+    "title": "Ubiquiti Store: UniFi Industrial DIN 8 PoE (USW-Industrial-DIN-8-PoE)",
+    "url": "https://store.ui.com/us/en/products/usw-industrial-din-8-poe",
+    "retrieved": "2026-12-16"
   }
 }

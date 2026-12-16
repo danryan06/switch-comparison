@@ -30,8 +30,10 @@
   "fansFieldReplaceable": false,
   "licensing": "No switch licensing; managed from UniFi Network (self-hosted or on a UniFi cloud gateway)",
   "additionalSources": [
-    "ui-usw-industrial-din-8-poe"
+    "ui-usw-industrial-din-8-poe",
+    "ui-store-usw-industrial-din-8-poe"
   ],
+  "ruggedized": true,
   "operatingTempC": {
     "min": -30,
     "max": 70
@@ -78,7 +80,8 @@
       ],
       "switchingGbps": 20,
       "forwardingMpps": 14.88,
-      "formFactor": "Compact"
+      "formFactor": "Compact",
+      "note": "Power supply not included; Ubiquiti specifies a 44-57V 500W+ supply for full PoE++ output"
     }
   ]
 }
