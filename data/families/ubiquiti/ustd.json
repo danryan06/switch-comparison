@@ -70,11 +70,7 @@
       "uplinks": "ustd4g",
       "poeBudgets": [],
       "switchingGbps": 104,
-      "forwardingMpps": 77,
-      "verify": [
-        "poeBudgets"
-      ],
-      "verifyNote": "The USW-48 tech specs page has no PoE output line (only Max. Power Consumption 40W and a 60W AC/DC supply). Entered as a switch with no PoE output (poeWatts 0, poeBudgets []). Confirm against UniFi documentation before merging."
+      "forwardingMpps": 77
     },
     {
       "sku": "USW-24-POE",

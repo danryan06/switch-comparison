@@ -124,46 +124,6 @@
       "switchingGbps": 176,
       "forwardingMpps": 131,
       "note": "Ubiquiti lists PoE+ and PoE++ ports by class; IEEE Class 4 (30W) and Class 6 (60W) values are used"
-    },
-    {
-      "sku": "USW-Pro-8-PoE",
-      "source": "ui-usw-pro-8-poe",
-      "accessPorts": [
-        {
-          "count": 6,
-          "speedGbps": 1,
-          "poeWatts": 32
-        },
-        {
-          "count": 2,
-          "speedGbps": 1,
-          "poeWatts": 64
-        }
-      ],
-      "uplinks": "upm2",
-      "poeBudgets": [
-        {
-          "config": "Internal",
-          "watts": 120
-        }
-      ],
-      "switchingGbps": 56,
-      "forwardingMpps": 42,
-      "buffer": "1.5 MB",
-      "formFactor": "Compact",
-      "mounting": [
-        "desktop",
-        "wall"
-      ],
-      "redundancy": {
-        "supported": null,
-        "detail": "Single internal 150W AC/DC supply; no DC backup input listed"
-      },
-      "verify": [
-        "power"
-      ],
-      "verifyNote": "Family power summary (single internal PSU with a DC input for backup power) does not match this model: the tech specs list only a universal 100-240V AC input and an internal 150W AC/DC supply, with no DC backup input. The family power field has no per-model override.",
-      "modelingLimitation": true
     }
   ]
 }
