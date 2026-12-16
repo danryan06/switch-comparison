@@ -1270,7 +1270,6 @@ function openAccImg(vendor,sku,trigger){
     <h3 id="accImgTitle">${esc(sku)}</h3>
     <p class="small" style="margin:4px 0 0">${esc(vendor)} <span class="accTag">${kind}</span></p>
     <div class="frame"><img src="${esc(e.file)}" alt="${kind} of ${esc(sku)}"></div>
-    ${e.caption_note?`<p class="cap">${esc(e.caption_note)}</p>`:""}
     ${others.length?`<p class="small cap">Same image is used for ${esc(others.join(", "))}.</p>`:""}
     <p class="small src">Source: <a href="${esc(e.source_page_url)}" target="_blank" rel="noopener">${esc(e.source_detail)}</a>${host?` (${esc(host)})`:""}. Retrieved ${esc(e.retrieved)}.</p>`;
   $("#accImgClose").onclick=()=>$("#accImgDlg").close();
@@ -1278,8 +1277,8 @@ function openAccImg(vendor,sku,trigger){
 }
 $("#accImgDlg").addEventListener("click",ev=>{if(ev.target.id==="accImgDlg")$("#accImgDlg").close()});
 $("#accImgDlg").addEventListener("close",()=>{if(accImgTrigger&&document.contains(accImgTrigger))accImgTrigger.focus();accImgTrigger=null});
-function accPartRow({p,a}){
-  const note=esc(p.note||"")+(p.category==="stacking"?appliesToLabel(p):"");
+function accPartNote(p){return esc(p.note||"")+(p.category==="stacking"?appliesToLabel(p):"")}
+function accPartRow({p,a},showNote){
   return `<tr>
     <td>${esc(a.vendor)}</td>
     <td class="sku">${accImgCell(a,p)}</td>
@@ -1288,7 +1287,7 @@ function accPartRow({p,a}){
     <td>${esc(p.reach||"-")}</td>
     <td>${esc(p.media)}</td>
     <td>${esc(distLabel(p.distanceM))}</td>
-    <td style="white-space:normal;min-width:180px">${note}</td>
+    ${showNote?`<td style="white-space:normal;min-width:180px">${accPartNote(p)}</td>`:""}
   </tr>`;
 }
 function renderAccHead(){
@@ -1322,10 +1321,11 @@ function renderAccessories(){
   for(const cat of ACC_CAT_ORDER){
     const parts=byCat[cat];if(!parts||!parts.length)continue;
     const sorted=sortAccParts(parts);
+    const showNote=sorted.some(r=>accPartNote(r.p));
     h+=`<div class="accSec" id="acc-sec-${cat}"><h3>${esc(ACC_CAT_LABEL[cat]||cat)}</h3><div class="tablewrap"><table><thead><tr>
-      ${accTh("Vendor","vendor")}${accTh("SKU","sku")}${accTh("Speed","speed")}${accTh("Form factor","form")}${accTh("Range","range")}${accTh("Media","media")}${accTh("Distance","distance")}${accTh("Note","note")}
+      ${accTh("Vendor","vendor")}${accTh("SKU","sku")}${accTh("Speed","speed")}${accTh("Form factor","form")}${accTh("Range","range")}${accTh("Media","media")}${accTh("Distance","distance")}${showNote?accTh("Note","note"):""}
     </tr></thead><tbody>`;
-    h+=sorted.map(accPartRow).join("");
+    h+=sorted.map(r=>accPartRow(r,showNote)).join("");
     h+=`</tbody></table></div></div>`;
   }
   $("#accBody").innerHTML=h||`<div class="panel empty">No parts match these filters.</div>`;
