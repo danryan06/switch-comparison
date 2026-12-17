@@ -1,0 +1,69 @@
+{
+  "id": "upro8",
+  "vendor": "Ubiquiti",
+  "family": "Pro 8 PoE",
+  "source": "ui-usw-pro-8-poe",
+  "stacking": {
+    "tech": "None",
+    "bandwidthGbps": null,
+    "maxMembers": 1,
+    "reservedPorts": null,
+    "note": "Not stackable; each switch is managed individually in UniFi Network"
+  },
+  "routing": {
+    "tier": "l2",
+    "bgp": false,
+    "summary": "Inter-VLAN routing, static routes, DHCP server and relay. No dynamic routing (no OSPF or BGP)"
+  },
+  "routeScale": "256 IPv4 static routes",
+  "macTable": "16,000",
+  "macsec": "Not listed",
+  "buffer": "1.5 MB",
+  "power": {
+    "summary": "Internal 150W AC/DC supply, universal 100–240V AC input",
+    "psuFieldReplaceable": false,
+    "redundancy": {
+      "supported": false,
+      "detail": "Single AC input; no DC backup input listed"
+    }
+  },
+  "fansFieldReplaceable": false,
+  "licensing": "No switch licensing; managed from UniFi Network (self-hosted or on a UniFi cloud gateway)",
+  "operatingTempC": {
+    "min": -5,
+    "max": 45
+  },
+  "mounting": [
+    "desktop",
+    "wall"
+  ],
+  "verify": [],
+  "models": [
+    {
+      "sku": "USW-Pro-8-PoE",
+      "source": "ui-usw-pro-8-poe",
+      "accessPorts": [
+        {
+          "count": 6,
+          "speedGbps": 1,
+          "poeWatts": 32
+        },
+        {
+          "count": 2,
+          "speedGbps": 1,
+          "poeWatts": 64
+        }
+      ],
+      "uplinks": "upm2",
+      "poeBudgets": [
+        {
+          "config": "Internal",
+          "watts": 120
+        }
+      ],
+      "switchingGbps": 56,
+      "forwardingMpps": 42,
+      "formFactor": "Compact"
+    }
+  ]
+}

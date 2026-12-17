@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-11",
+  "updated": "2026-12-16",
   "families": [
     "families/cisco/c9200.json",
     "families/cisco/c9200l.json",
@@ -51,8 +51,10 @@
     "families/ubiquiti/uproxg.json",
     "families/ubiquiti/uprohd.json",
     "families/ubiquiti/upro.json",
+    "families/ubiquiti/upro8.json",
     "families/ubiquiti/ustd.json",
     "families/ubiquiti/uind.json",
+    "families/ubiquiti/uinddin.json",
     "families/ubiquiti/uflex.json",
     "families/hpe-aruba/a6100.json",
     "families/hpe-aruba/a6000.json",

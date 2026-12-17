@@ -56,6 +56,84 @@
       "switchingGbps": 104,
       "forwardingMpps": 77,
       "note": "PoE+ on 32 of 48 ports"
+    },
+    {
+      "sku": "USW-48",
+      "source": "ui-usw-48",
+      "accessPorts": [
+        {
+          "count": 48,
+          "speedGbps": 1,
+          "poeWatts": 0
+        }
+      ],
+      "uplinks": "ustd4g",
+      "poeBudgets": [],
+      "switchingGbps": 104,
+      "forwardingMpps": 77
+    },
+    {
+      "sku": "USW-24-POE",
+      "source": "ui-usw-24-poe",
+      "accessPorts": [
+        {
+          "count": 16,
+          "speedGbps": 1,
+          "poeWatts": 32
+        },
+        {
+          "count": 8,
+          "speedGbps": 1,
+          "poeWatts": 0
+        }
+      ],
+      "uplinks": "g2",
+      "poeBudgets": [
+        {
+          "config": "Internal",
+          "watts": 95
+        }
+      ],
+      "switchingGbps": 52,
+      "forwardingMpps": 39,
+      "verify": [
+        "accessPorts"
+      ],
+      "verifyNote": "The datasheet gives 24 RJ45 ports, 16 of them PoE+; the remaining 8 non-PoE ports (poeWatts 0) are derived by subtraction, as USW-48-POE does for its 16 non-PoE ports. Dan to confirm.",
+      "note": "PoE+ on 16 of 24 ports",
+      "macTable": "8,000",
+      "buffer": "0.5 MB"
+    },
+    {
+      "sku": "USW-16-POE",
+      "source": "ui-usw-16-poe",
+      "accessPorts": [
+        {
+          "count": 8,
+          "speedGbps": 1,
+          "poeWatts": 32
+        },
+        {
+          "count": 8,
+          "speedGbps": 1,
+          "poeWatts": 0
+        }
+      ],
+      "uplinks": "g2",
+      "poeBudgets": [
+        {
+          "config": "Internal",
+          "watts": 42
+        }
+      ],
+      "switchingGbps": 36,
+      "forwardingMpps": 27,
+      "macTable": "8,000",
+      "buffer": "0.5 MB",
+      "verify": [
+        "accessPorts"
+      ],
+      "verifyNote": "The datasheet gives 16 RJ45 ports, 8 of them PoE+; the 8 non-PoE ports (poeWatts 0) are derived by subtraction, as USW-48-POE does. Dan to confirm."
     }
   ]
 }

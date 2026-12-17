@@ -1,0 +1,87 @@
+{
+  "id": "uinddin",
+  "vendor": "Ubiquiti",
+  "family": "Industrial DIN",
+  "source": "ui-usw-industrial-din-8",
+  "stacking": {
+    "tech": "None",
+    "bandwidthGbps": null,
+    "maxMembers": 1,
+    "reservedPorts": null,
+    "note": "Not stackable; each switch is managed individually in UniFi Network"
+  },
+  "routing": {
+    "tier": "l2",
+    "bgp": false,
+    "summary": "Layer 2 only"
+  },
+  "routeScale": "None (Layer 2)",
+  "macTable": "8,000",
+  "macsec": "Not listed",
+  "buffer": "0.5 MB",
+  "power": {
+    "summary": "DC input on two 2-pin terminal blocks; no internal AC PSU (12–60V DC on DIN 8, 44–57V DC on DIN 8 PoE)",
+    "psuFieldReplaceable": false,
+    "redundancy": {
+      "supported": true,
+      "detail": "(2) DC inputs"
+    }
+  },
+  "fansFieldReplaceable": false,
+  "licensing": "No switch licensing; managed from UniFi Network (self-hosted or on a UniFi cloud gateway)",
+  "additionalSources": [
+    "ui-usw-industrial-din-8-poe",
+    "ui-store-usw-industrial-din-8-poe"
+  ],
+  "ruggedized": true,
+  "operatingTempC": {
+    "min": -30,
+    "max": 70
+  },
+  "mounting": [
+    "din",
+    "wall"
+  ],
+  "verify": [],
+  "models": [
+    {
+      "sku": "USW-Industrial-DIN-8",
+      "source": "ui-usw-industrial-din-8",
+      "accessPorts": [
+        {
+          "count": 8,
+          "speedGbps": 1,
+          "poeWatts": 0
+        }
+      ],
+      "uplinks": "g2",
+      "poeBudgets": [],
+      "switchingGbps": 20,
+      "forwardingMpps": 14.88,
+      "formFactor": "Compact",
+      "note": "Non-PoE, DC input (12-60V DC), max power consumption 12W. 8 x 1G RJ45 and 2 x 1G SFP uplinks, console port"
+    },
+    {
+      "sku": "USW-Industrial-DIN-8-PoE",
+      "source": "ui-usw-industrial-din-8-poe",
+      "accessPorts": [
+        {
+          "count": 8,
+          "speedGbps": 1,
+          "poeWatts": 60
+        }
+      ],
+      "uplinks": "g2",
+      "poeBudgets": [
+        {
+          "config": "Total PoE Availability",
+          "watts": 480
+        }
+      ],
+      "switchingGbps": 20,
+      "forwardingMpps": 14.88,
+      "formFactor": "Compact",
+      "note": "Power supply not included; Ubiquiti specifies a 44-57V 500W+ supply for full PoE++ output"
+    }
+  ]
+}
