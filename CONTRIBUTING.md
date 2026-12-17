@@ -61,7 +61,7 @@ The sourcing rule is strict:
 
 - **Vendor sources only.** Use the vendor's own product page, datasheet, ordering guide, install guide or optics matrix, on the vendor's domain (official docs and CDN subdomains count). Never use distributors, resellers, marketplaces, compatible-optics sellers or image search results.
 - **No look-alikes.** If there is no vendor image for a part, leave it in `missing` with what you checked. Never use another vendor's photo, and never draw or generate one.
-- **Shared images.** Reuse one image across SKUs only when the vendor presents it for those SKUs, for example every length of a DAC. Add a `caption_note` saying what the image shows, such as "Photo shows the 1 m length". Store the file once and point each entry at it.
+- **Shared images.** Reuse one image across SKUs only when the vendor presents it for those SKUs, for example every length of a DAC. Store the file once and point each entry at it; the image dialog lists the other SKUs that share it.
 - **Check the image.** Open it and confirm it shows the right part and form factor, not a logo, banner or different module.
 
 File layout and format:

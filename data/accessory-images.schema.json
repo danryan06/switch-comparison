@@ -25,8 +25,7 @@
         "image_type": { "enum": ["photo", "drawing"] },
         "source_page_url": { "type": "string", "pattern": "^https://", "description": "Vendor page or document the image comes from." },
         "source_detail": { "type": "string", "description": "Which figure, page or section." },
-        "retrieved": { "type": "string", "format": "date" },
-        "caption_note": { "type": "string", "description": "What the image shows when it is shared or not tied to this exact SKU." }
+        "retrieved": { "type": "string", "format": "date" }
       }
     },
     "missing": {
