@@ -54,7 +54,14 @@
       "poeBudgets": [],
       "switchingGbps": 1360,
       "forwardingMpps": null,
-      "note": "Non-blocking 1.36 Tbps fabric. The two 100G QSFP28 uplink ports run at 100G only (no 40G downshift). Two further 100G ports are dedicated to stacking. Designed to aggregate up to 12 MS355 switches"
+      "note": "Non-blocking 1.36 Tbps fabric. The two 100G QSFP28 uplink ports run at 100G only (no 40G downshift). Two further 100G ports are dedicated to stacking. Designed to aggregate up to 12 MS355 switches",
+      "lifecycle": {
+        "status": "endOfSale",
+        "endOfSaleDate": "2026-10-29",
+        "endOfSupportDate": "2031-10-31",
+        "announcementUrl": "https://documentation.meraki.com/Platform_Management/Product_Information/End-of-Life_Notices/Meraki_End-of-Life_(EOL)_Products_and_Dates",
+        "note": "End-of-sale announced April 30, 2026. End-of-sale date is printed as Oct, 29, 2026 on the Meraki EOL page"
+      }
     }
   ]
 }
