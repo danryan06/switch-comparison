@@ -836,7 +836,7 @@ function cellHTML(s,c){
    a vendor or a model it replaces the substring search, and the chips under the box show how it
    read the text. A query that is exactly a family name (the family links fill one in) and text
    the parser can't place keep the old substring search. */
-const SEARCH_CORE=typeof parseQuery==="function"?{NUM_BEFORE,NUM_AFTER,numOp,numOk,opWords,reEsc,parseQuery,modelMatcher,modelHas,family,removeSpan,renderSearchChips}:null;
+const SEARCH_CORE=typeof SearchCore!=="undefined"?SearchCore:null;
 const FAM_NAMES=new Set(Object.values(FAM).map(f=>f.name.toLowerCase()));
 const smart={q:null,parsed:null,match:null};
 function smartSearch(){
@@ -847,7 +847,7 @@ function smartSearch(){
     smart.parsed=parseSwitchQuery(q,MODEL,SEARCH_CORE);
     if(smart.parsed.recognized)smart.match=buildSwitchMatcher(smart.parsed,MODEL,SEARCH_CORE);
   }
-  if(SEARCH_CORE)renderSearchChips($("#qUnderstood"),smart.parsed,(a,b)=>{$("#q").value=removeSpan($("#q").value,a,b);renderBrowse();writeHash()});
+  if(SEARCH_CORE)SEARCH_CORE.renderSearchChips($("#qUnderstood"),smart.parsed,(a,b,also)=>{$("#q").value=SEARCH_CORE.removeSpan($("#q").value,a,b,also);renderBrowse();writeHash()});
   return smart;
 }
 function filteredBrowseRows(){

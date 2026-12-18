@@ -1,9 +1,9 @@
 /* Plain-language search: switch rules.
 
    Which phrases mean what on switchcomparison.com, and how a switch is tested against them.
-   The parsing, chips and model matching come from src/search-core.js, shared with the AP and
-   antenna sites. Both files are inlined into the page as classic scripts, so the core's
-   functions are page globals; tests pass the imported core module in as `core` instead.
+   The parsing, chips and model matching come from src/search-core.js (the SearchCore global),
+   shared with the AP and antenna sites. Both files are inlined into the page; tests load the
+   core and pass it in as `core`.
 
    People write the same thing many ways, so each rule takes every spelling we could think of,
    case-insensitively: "48-port", "48 ports", "48p"; "UPoE+", "PoE++", "802.3bt Type 4",
@@ -266,7 +266,7 @@ function swRules(vendors, famNames) {
   ];
 }
 
-/* The core is a page global in the browser; tests pass it in. */
+/* Core pieces the rules need, set from whichever core is passed in. */
 let NUM_BEFORE_SW, NUM_AFTER_SW, numOpSw, opWordsSw, reEscSw;
 function swUseCore(core) {
   NUM_BEFORE_SW = core.NUM_BEFORE; NUM_AFTER_SW = core.NUM_AFTER;
@@ -276,7 +276,7 @@ function swUseCore(core) {
 /* Names a leftover word can narrow to: the SKU, its display form and the family name. */
 export const switchNames = (s, FAM) => [s.sku, s.sku.replace(/^CCS-/, ''), FAM[s.fam].name, FAM[s.fam].v + ' ' + FAM[s.fam].name];
 
-export function parseSwitchQuery(text, model, core = globalThis) {
+export function parseSwitchQuery(text, model, core = globalThis.SearchCore) {
   swUseCore(core);
   const { FAM, SKUS } = model;
   const vendors = [...new Set(Object.values(FAM).map(f => f.v))];
@@ -311,7 +311,7 @@ function swUplinkChoices(s, U) {
 /* Same kind is OR (Cisco or Aruba; 24 or 48 ports); different kinds are AND. For PoE and
    speeds the highest requirement wins. A product line narrows its own vendor: "Cisco
    Catalyst" is Catalyst only, while "Aruba or Catalyst" is both. */
-export function buildSwitchMatcher(parsed, model, core = globalThis) {
+export function buildSwitchMatcher(parsed, model, core = globalThis.SearchCore) {
   const { FAM, U } = model;
   const by = k => parsed.criteria.filter(c => c.kind === k);
   // A vendor named together with one of its product lines ("Cisco Catalyst") is narrowed to that

@@ -1,6 +1,9 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import * as core from '../src/search-core.js';
+import fs from 'node:fs';
+import vm from 'node:vm';
+// The shared core is one plain script that defines SearchCore (same file on all three sites).
+const core = vm.runInThisContext(fs.readFileSync(new URL('../src/search-core.js', import.meta.url), 'utf8') + '\n;SearchCore');
 import { parseSwitchQuery, buildSwitchMatcher } from '../src/search-switch.js';
 import { buildModel, totalPorts } from '../src/sizer.js';
 import { loadData } from '../scripts/lib.mjs';
@@ -152,6 +155,14 @@ describe('vendors and models', () => {
     assert.ok(run('MS250-48*').every(s => s.sku.startsWith('MS250-48')));
     assert.ok(run('ex4100').every(s => /^EX4100/.test(s.sku)));
     assert.ok(!run('Meraki not MS130').some(s => s.sku.startsWith('MS130')), 'not before a model excludes it');
+  });
+});
+
+describe('shared core', () => {
+  test('is the expected version and defines only SearchCore', () => {
+    assert.equal(core.SEARCH_CORE_VERSION, 2);
+    const src = fs.readFileSync(new URL('../src/search-core.js', import.meta.url), 'utf8');
+    assert.ok(!/^\s*(export|import)\s/m.test(src), 'no import/export: it must load as a plain script');
   });
 });
 
