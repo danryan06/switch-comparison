@@ -154,6 +154,16 @@ svg.face .pw{fill:var(--poe)}svg.face .pw60{fill:var(--poe60)}svg.face .pw90{fil
 /* browse */
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:14px;align-items:end;margin-bottom:14px;padding-top:10px}
 .filters .fl{min-width:0}
+.filters .fl-search{grid-column:1/-1}
+.filters .fl-search label{white-space:normal}
+.search-understood{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}
+.search-understood[hidden]{display:none}
+.sq-lead{color:var(--muted);margin-right:2px}
+.sq-lead-ignored{margin-left:10px}
+.sq-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft);color:var(--accent);line-height:1.5}
+.sq-chip-ignored{border-style:dashed;border-color:var(--line);background:transparent;color:var(--muted)}
+.sq-chip-x{border:0;background:transparent;color:inherit;font:inherit;font-size:15px;line-height:1;width:20px;height:20px;border-radius:50%;cursor:pointer;opacity:.75}
+.sq-chip-x:hover,.sq-chip-x:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 15%,transparent);outline:none}
 .filters input[type=text],.filters select,.filters .msel summary{height:38px;box-sizing:border-box}
 .fchips{display:flex;flex-wrap:wrap;gap:6px}
 .accHead{margin:0 0 14px}
@@ -407,7 +417,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
   <section class="view on" id="v-browse">
     <details class="filtbox" id="bFiltBox" open><summary id="bFiltSum">Filters</summary>
     <div class="filters">
-      <div class="fl"><label for="q">Search</label><input type="text" id="q" placeholder="SKU or family"></div>
+      <div class="fl fl-search"><label for="q">Search: a SKU, a family, or what you need in plain words</label><input type="text" id="q" placeholder='Try "48-port UPoE+ with 4x 10G SFP+ uplinks and RPS", "C9300-48P" or "MS250-48*"' aria-describedby="qUnderstood" autocomplete="off">
+        <div id="qUnderstood" class="search-understood" hidden aria-live="polite"></div></div>
       <div class="fl"><label for="bVendorBtn">Vendor</label><details class="msel" id="bVendors"><summary id="bVendorBtn">All vendors</summary><div class="mlist"></div></details></div>
       <div class="fl"><label for="bRole">Role</label><select id="bRole"><option value="access">Access</option><option value="aggregation">Aggregation</option><option value="">Any</option></select></div>
       <div class="fl"><label for="bPorts">Access ports</label><select id="bPorts"><option value="0">Any</option></select></div>
@@ -508,6 +519,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
 <script>
 /* ---------- Sizer and data model (src/sizer.js, inlined at build time) ---------- */
 /*__SIZER__*/
+/* ---------- Plain-language search (src/search-core.js and src/search-switch.js, inlined at build time) ---------- */
+/*__SEARCH__*/
 /* ---------- Data (inlined at build time from /data) ---------- */
 const DATA=/*__DATA__*/null;
 const MODEL=buildModel(DATA);
@@ -819,12 +832,37 @@ function cellHTML(s,c){
   if(c.k==="sw")return `<td class="num">${s.sw===null?"Not published":fmt(s.sw)+" Gbps"}</td>`;
   return `<td></td>`;
 }
+/* Plain-language search. The query is parsed once per text; when the parser recognizes a spec,
+   a vendor or a model it replaces the substring search, and the chips under the box show how it
+   read the text. A query that is exactly a family name (the family links fill one in) and text
+   the parser can't place keep the old substring search. */
+const SEARCH_CORE=typeof parseQuery==="function"?{NUM_BEFORE,NUM_AFTER,numOp,numOk,opWords,reEsc,parseQuery,modelMatcher,modelHas,family,removeSpan,renderSearchChips}:null;
+const FAM_NAMES=new Set(Object.values(FAM).map(f=>f.name.toLowerCase()));
+const smart={q:null,parsed:null,match:null};
+function smartSearch(){
+  const q=$("#q").value;
+  if(smart.q===q)return smart;
+  smart.q=q;smart.parsed=null;smart.match=null;
+  if(SEARCH_CORE&&q.trim()&&!FAM_NAMES.has(q.trim().toLowerCase())){
+    smart.parsed=parseSwitchQuery(q,MODEL,SEARCH_CORE);
+    if(smart.parsed.recognized)smart.match=buildSwitchMatcher(smart.parsed,MODEL,SEARCH_CORE);
+  }
+  if(SEARCH_CORE)renderSearchChips($("#qUnderstood"),smart.parsed,(a,b)=>{$("#q").value=removeSpan($("#q").value,a,b);renderBrowse();writeHash()});
+  return smart;
+}
 function filteredBrowseRows(){
-  const med=$("#bMed").value,q=$("#q").value.trim().toLowerCase(),poe=+$("#bPoe").value,spd=+$("#bSpd").value,np=+$("#bPorts").value,red=$("#bRed").value,life=$("#bLife").value,rug=$("#bRug").value,role=$("#bRole").value,stk=$("#bStack").value;
+  const med=$("#bMed").value,q=$("#q").value.trim().toLowerCase(),poe=+$("#bPoe").value,spd=+$("#bSpd").value,np=+$("#bPorts").value,red=$("#bRed").value,rug=$("#bRug").value,stk=$("#bStack").value;
+  let life=$("#bLife").value,role=$("#bRole").value;
+  const sm=smartSearch(),kinds=new Set(sm.match?sm.parsed.criteria.map(c=>c.kind):[]);
+  /* The text overrides the Role and Lifecycle dropdowns when it names them ("core switch",
+     "end of sale"), and a model search isn't hidden by their defaults. */
+  if(sm.match&&(kinds.has("role")||(sm.parsed.models.length&&role==="access")))role="";
+  if(sm.match&&(kinds.has("life")||(sm.parsed.models.length&&life==="current")))life="all";
   let rows=SKUS.filter(s=>{const f=FAM[s.fam];
     if(bVend.size&&!bVend.has(f.v))return false;
     if(role&&f.role!==role)return false;
-    if(q&&!(s.sku+" "+displaySku(s)+" "+s.name+" "+f.name+" "+f.v).toLowerCase().includes(q))return false;
+    if(sm.match){if(!sm.match(s))return false}
+    else if(q&&!(s.sku+" "+displaySku(s)+" "+s.name+" "+f.name+" "+f.v).toLowerCase().includes(q))return false;
     if(life==="current"&&!isCur(s))return false;if(life==="eos"&&isCur(s))return false;
     if(rug==="yes"&&!s.rug)return false;
     if(stk==="yes"&&!(typeof s.smax==="number"&&s.smax>1))return false;
