@@ -75,10 +75,10 @@ const SearchCore = (() => {
     // that starts a SKU ("C9300-48P", "EX4100", "5420F-24S"), or a family pattern with a head of
     // 3+ characters ("C9300-48*", "AP7XX"). Short ones like "4x" or "48p" are left to the rules.
     const skus = (opts.skuNames || []).map(normModel);
-    const tokRe = /[a-z0-9][a-z0-9.+*\-\/]*/g;
+    const tokRe = /[a-z0-9][a-z0-9.+*/-]*/g;
     let t;
     while ((t = tokRe.exec(work))) {
-      const raw = t[0].replace(/[.\-\/]+$/, '');
+      const raw = t[0].replace(/[./-]+$/, '');
       const n = normModel(raw);
       let term = null;
       if (/\d{3}/.test(n) && !/[.*]/.test(raw) && skus.some(sku => sku.startsWith(n))) term = n;
@@ -114,10 +114,10 @@ const SearchCore = (() => {
     const modelWords = opts.modelWords || new Set();
     const stop = opts.stopwords || new Set();
     const ignored = [];
-    const wordRe = /[a-z0-9][a-z0-9.+*\-\/]*/g;
+    const wordRe = /[a-z0-9][a-z0-9.+*/-]*/g;
     let w;
     while ((w = wordRe.exec(work))) {
-      const raw = w[0].replace(/[.\-\/]+$/, '');
+      const raw = w[0].replace(/[./-]+$/, '');
       if (!raw || stop.has(raw)) continue;
       const span = { start: w.index, end: w.index + raw.length };
       const typed = original.slice(span.start, span.end);
