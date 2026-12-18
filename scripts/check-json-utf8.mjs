@@ -34,7 +34,11 @@ files.forEach(file => {
     }
   }
   // Raw control characters (other than newline, tab, carriage return) don't belong either.
-  const raw = text.search(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/);
+  let raw = -1;
+  for (let i = 0; i < text.length && raw < 0; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x20 && c !== 0x0a && c !== 0x09 && c !== 0x0d) raw = i;
+  }
   if (raw >= 0) problems.push(`${file}: raw control character on line ${text.slice(0, raw).split('\n').length}`);
   if (count) problems.push(`${file}: ${count} escaped character(s), first at ${first}`);
 });
