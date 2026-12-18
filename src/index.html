@@ -847,7 +847,7 @@ function smartSearch(){
     smart.parsed=parseSwitchQuery(q,MODEL,SEARCH_CORE);
     if(smart.parsed.recognized)smart.match=buildSwitchMatcher(smart.parsed,MODEL,SEARCH_CORE);
   }
-  if(SEARCH_CORE)SEARCH_CORE.renderSearchChips($("#qUnderstood"),smart.parsed,(a,b)=>{$("#q").value=SEARCH_CORE.removeSpan($("#q").value,a,b);renderBrowse();writeHash()});
+  if(SEARCH_CORE)SEARCH_CORE.renderSearchChips($("#qUnderstood"),smart.parsed,(a,b,also)=>{$("#q").value=SEARCH_CORE.removeSpan($("#q").value,a,b,also);renderBrowse();writeHash()});
   return smart;
 }
 function filteredBrowseRows(){

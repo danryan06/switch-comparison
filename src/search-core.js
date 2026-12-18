@@ -141,6 +141,15 @@ const SearchCore = (() => {
       if (i >= 0) ignored.splice(i, 1);
     });
     criteria.sort((a, b) => a.start - b.start);
+    // The same thing said twice ("dual slant ±45") is one chip; its x removes both phrases.
+    for (let i = criteria.length - 1; i > 0; i--) {
+      const first = criteria.findIndex(c => c.kind === criteria[i].kind && c.label === criteria[i].label);
+      if (first < i) {
+        const keep = criteria[first];
+        keep.also = (keep.also || []).concat([[criteria[i].start, criteria[i].end]], criteria[i].also || []);
+        criteria.splice(i, 1);
+      }
+    }
     models.sort((a, b) => a.start - b.start);
     return { criteria, models, ignored, recognized: criteria.length > 0 || models.length > 0 };
   }
@@ -158,9 +167,13 @@ const SearchCore = (() => {
     };
   }
 
-  /* Remove the words behind one chip from the query, e.g. when its x is clicked. */
-  function removeSpan(text, start, end) {
-    return (text.slice(0, start) + ' ' + text.slice(end))
+    /* Remove the words behind one chip; `also` lists more [start, end] spans for a chip that
+     stands for the same thing said twice. Spans are cut from the end so earlier ones stay put. */
+  function removeSpan(text, start, end, also) {
+    const spans = [[start, end]].concat(also || []).sort((a, b) => b[0] - a[0]);
+    let out = String(text);
+    spans.forEach(([a, b]) => { out = out.slice(0, a) + ' ' + out.slice(b); });
+    return out
       .replace(/\s{2,}/g, ' ')
       .replace(/^\s*(?:,|and|or|with)\s+/i, '')
       .replace(/\s+(?:,|and|or|with)\s*$/i, '')
@@ -168,13 +181,14 @@ const SearchCore = (() => {
   }
 
   /* Chips for what was understood, then the words that were not used. Each chip's x calls
-     onRemove(start, end). Builds DOM only; the page decides where the box sits. */
+     onRemove(start, end, also); pass all three to removeSpan. Builds DOM only; the page
+     decides where the box sits. */
   function renderSearchChips(box, parsed, onRemove) {
     if (!box) return;
     box.textContent = '';
     if (!parsed || !parsed.recognized) { box.hidden = true; return; }
     box.hidden = false;
-    const chip = (label, start, end, cls) => {
+    const chip = (label, start, end, cls, also) => {
       const el = document.createElement('span');
       el.className = 'sq-chip' + (cls ? ' ' + cls : '');
       el.appendChild(document.createTextNode(label));
@@ -183,7 +197,7 @@ const SearchCore = (() => {
       x.className = 'sq-chip-x';
       x.setAttribute('aria-label', 'Remove ' + label);
       x.textContent = '\u00d7';
-      x.addEventListener('click', () => onRemove(start, end));
+      x.addEventListener('click', () => onRemove(start, end, also));
       el.appendChild(x);
       return el;
     };
@@ -194,7 +208,7 @@ const SearchCore = (() => {
       box.appendChild(el);
     };
     lead('Searching for:');
-    parsed.criteria.filter(c => !c.hidden).forEach(c => box.appendChild(chip(c.label, c.start, c.end)));
+    parsed.criteria.filter(c => !c.hidden).forEach(c => box.appendChild(chip(c.label, c.start, c.end, '', c.also)));
     parsed.models.forEach(m => box.appendChild(chip(m.label, m.start, m.end)));
     if (parsed.ignored.length) {
       lead('Not used:', 'sq-lead-ignored');
