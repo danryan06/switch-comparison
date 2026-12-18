@@ -2,7 +2,7 @@
   "vendor": "RUCKUS",
   "source": "ruckus-optics",
   "opticsMatrixUrl": "https://webresources.commscope.com/download/assets/RUCKUS+Optics+Family+Data+Sheet/b9196c363bd511f0ba74ea1fa90d937b",
-  "note": "Curated from the RUCKUS Ethernet Optics Family data sheet (PA-114240). ICX stacks over standard Ethernet ports\u2014no proprietary stacking cable; use the same SFP+/SFP28/QSFP optics or DACs marked for stacking on the matrix (\u0298). 25G optics are not for 10G ports. PSUs/fans/modules (RPS19/21/22/23/24, ICX-FAN12/13/14, ICX7550 1X100GQ/2X40GQ/4X10GF) are ordered from the switch datasheets, not this optics catalog. Multipacks and many EOL variants omitted.",
+  "note": "Curated from the RUCKUS Ethernet Optics Family data sheet (PA-114240). ICX stacks over standard Ethernet ports—no proprietary stacking cable; use the same SFP+/SFP28/QSFP optics or DACs marked for stacking on the matrix (ʘ). 25G optics are not for 10G ports. PSUs/fans/modules (RPS19/21/22/23/24, ICX-FAN12/13/14, ICX7550 1X100GQ/2X40GQ/4X10GF) are ordered from the switch datasheets, not this optics catalog. Multipacks and many EOL variants omitted.",
   "parts": [
     {
       "sku": "E1MG-SX-OM",
@@ -66,7 +66,7 @@
       "media": "MMF",
       "distanceM": 300,
       "verified": true,
-      "note": "Standard temp (0\u201370\u00b0C); 300m OM3 / 400m OM4"
+      "note": "Standard temp (0–70°C); 300m OM3 / 400m OM4"
     },
     {
       "sku": "10G-SFPP-LR-S",
@@ -77,7 +77,7 @@
       "media": "SMF",
       "distanceM": 10000,
       "verified": true,
-      "note": "Standard temp (0\u201370\u00b0C)"
+      "note": "Standard temp (0–70°C)"
     },
     {
       "sku": "10G-SFPP-SR-SA",
